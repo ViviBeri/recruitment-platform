@@ -56,6 +56,79 @@ jobs:
         run: |
           psql --host 127.0.0.1 --port 54322 --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file supabase/tests/ci-smoke.sql
 
+      - name: Create isolated auth fixtures through GoTrue admin API
+        env:
+          API_URL: ${{ env.API_URL }}
+          SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+
+          create_user() {
+            local email="$1"
+            local role="$2"
+            local full_name="$3"
+            local payload
+            local response
+
+            payload="$(jq -n \
+              --arg email "$email" \
+              --arg password "M2-local-ci-only-$(openssl rand -hex 16)" \
+              --arg role "$role" \
+              --arg full_name "$full_name" \
+              '{email: $email, password: $password, email_confirm: true, user_metadata: {role: $role, full_name: $full_name}}')"
+
+            response="$(curl --fail-with-body --silent --show-error \
+              --request POST "$API_URL/auth/v1/admin/users" \
+              --header "apikey: $SERVICE_ROLE_KEY" \
+              --header "Authorization: Bearer $SERVICE_ROLE_KEY" \
+              --header "Content-Type: application/json" \
+              --data "$payload")"
+
+            printf '%s' "$response" | jq --exit-status --raw-output '.id'
+          }
+
+          echo "CAND_ID=$(create_user candidate-ci@example.test candidate Candidate)" >> "$GITHUB_ENV"
+          echo "EMP_ID=$(create_user employer-ci@example.test employer Employer)" >> "$GITHUB_ENV"
+          echo "ADM_ID=$(create_user admin-ci@example.test admin Administrator)" >> "$GITHUB_ENV"
+          echo "OTH_ID=$(create_user other-ci@example.test candidate Other)" >> "$GITHUB_ENV"
+
+      - name: Run M2 authorization test suite
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql --host 127.0.0.1 --port 54322 --username postgres --dbname postgres \
+            --set ON_ERROR_STOP=1 \
+            --set "cand=$CAND_ID" \
+            --set "emp=$EMP_ID" \
+            --set "adm=$ADM_ID" \
+            --set "oth=$OTH_ID" \
+            --file supabase/tests/m2_test_suite.sql 2>&1 | tee m2-test-output.log
+
+          if grep -q 'FAIL' m2-test-output.log; then
+            echo "::error::One or more M2 authorization assertions failed"
+            grep 'FAIL' m2-test-output.log
+            exit 1
+          fi
+
+          for test_id in T1 T2 T3 T4 T5 T6 T7 T8 T9 T10a T10b T11 T13 T14 T15 T16 T17 T18 T19 T20 T21 T22 T23 T24 T25 T26 T27 T28 T29 T30 T30b-i T30b-ii T31 T32 T33 T34 T35; do
+            if ! grep -q "$test_id.*PASS" m2-test-output.log; then
+              echo "::error::Missing PASS result for $test_id"
+              exit 1
+            fi
+          done
+
+          echo "M2 authorization assertions passed. T12 remains covered by the migration/smoke workflow checks."
+
+      - name: Upload M2 authorization test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m2-authorization-test-log
+          path: m2-test-output.log
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Stop isolated Supabase stack
         if: always()
         run: supabase stop --no-backup
