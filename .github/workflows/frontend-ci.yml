@@ -5,6 +5,7 @@ on:
     branches:
       - m3/frontend-foundation
       - m4/real-auth
+      - m4/dual-otp
   pull_request:
     paths:
       - "src/**"
