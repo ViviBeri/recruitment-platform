@@ -350,7 +350,8 @@ do $$ begin
   insert into storage.objects (bucket_id, name, metadata)
   values ('resumes', auth.uid()::text||'/cv.pdf', '{"mimetype":"application/pdf"}'::jsonb);
   raise notice 'T18 FAIL (no error)';
-exception when others then raise notice 'T18 PASS: %', sqlstate;
+exception when insufficient_privilege then raise notice 'T18 PASS (denied 42501): %', sqlerrm;
+when others then raise notice 'T18 FAIL: % %', sqlstate, sqlerrm;
 end $$;
 rollback;
 
@@ -363,7 +364,8 @@ do $$ begin
   values ('resumes', auth.uid()::text||'/cv.pdf',
     '{"size":"abc","mimetype":"application/pdf"}'::jsonb);
   raise notice 'T19 FAIL (no error)';
-exception when others then raise notice 'T19 PASS: %', sqlstate;
+exception when insufficient_privilege then raise notice 'T19 PASS (denied 42501): %', sqlerrm;
+when others then raise notice 'T19 FAIL: % %', sqlstate, sqlerrm;
 end $$;
 rollback;
 
@@ -376,7 +378,8 @@ do $$ begin
   values ('resumes', auth.uid()::text||'/cv.exe',
     '{"size":"1000","mimetype":"application/pdf"}'::jsonb);
   raise notice 'T20 FAIL (no error)';
-exception when others then raise notice 'T20 PASS: %', sqlstate;
+exception when insufficient_privilege then raise notice 'T20 PASS (denied 42501): %', sqlerrm;
+when others then raise notice 'T20 FAIL: % %', sqlstate, sqlerrm;
 end $$;
 rollback;
 
@@ -491,8 +494,8 @@ rollback;
 -- T29: jobs.expires_at is NOT NULL
 begin;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', :'emp', true);
-do $$ begin
+select set_config('request.jwt.claim.sub', :'adm', true);
+do $ begin
   insert into public.jobs (
     employer_id, title, description, category, location,
     employment_type, status, expires_at
@@ -615,7 +618,8 @@ do $$ begin
   values ('resumes', '44444444-4444-4444-4444-444444444444/cv.pdf',
     '{"size":"1000","mimetype":"application/pdf"}'::jsonb);
   raise notice 'T34 FAIL (no error)';
-exception when others then raise notice 'T34 PASS: %', sqlstate;
+exception when insufficient_privilege then raise notice 'T34 PASS (denied 42501): %', sqlerrm;
+when others then raise notice 'T34 FAIL: % %', sqlstate, sqlerrm;
 end $$;
 rollback;
 
