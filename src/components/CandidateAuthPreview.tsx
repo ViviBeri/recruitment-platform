@@ -1,30 +1,26 @@
 import { useState, type FormEvent } from "react";
 import { validateAuthDraft, type AuthDraft, type AuthMode } from "../domain/auth";
 import {
-  requestPhoneVerification,
   signInCandidate,
   signOutCandidate,
   signUpCandidate,
-  verifyPhoneChange,
   verifySignupEmail,
 } from "../lib/auth";
 import { useAuth } from "../lib/AuthProvider";
 import { supabase } from "../lib/supabase";
 import { safeReturnPath } from "../lib/routeGuard";
 
-type RegistrationStep = "credentials" | "email-otp" | "phone-otp";
+type RegistrationStep = "credentials" | "email-otp";
 const emptyDraft: AuthDraft = { fullName: "", email: "", password: "", confirmPassword: "" };
 const OTP_PATTERN = /^\d{6}$/;
-const PHONE_PATTERN = /^\+[1-9]\d{7,14}$/;
 
 function CandidateAuthPreview() {
   const { session } = useAuth();
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [step, setStep] = useState<RegistrationStep>("credentials");
   const [draft, setDraft] = useState<AuthDraft>(emptyDraft);
-  const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [errors, setErrors] = useState<Partial<Record<keyof AuthDraft | "phone" | "otp", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof AuthDraft | "otp", string>>>({});
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -32,7 +28,6 @@ function CandidateAuthPreview() {
     setMode(nextMode);
     setStep("credentials");
     setDraft(emptyDraft);
-    setPhone("");
     setOtp("");
     setErrors({});
     setMessage("");
@@ -59,45 +54,16 @@ function CandidateAuthPreview() {
             setMessage(result.ok ? "Unable to verify this code. Request a new code and try again." : result.message);
             return;
           }
-          const phoneResult = await requestPhoneVerification(supabase?.auth ?? null, phone);
-          if (!phoneResult.ok) {
-            setMessage(phoneResult.message);
-            return;
-          }
+          setMessage("Your email is verified. Your account is ready.");
           setOtp("");
-          setStep("phone-otp");
-          setMessage("Email verified. Enter the SMS code sent to your phone.");
-          return;
-        }
-
-        const result = await verifyPhoneChange(supabase?.auth ?? null, phone, otp);
-        if (!result.ok || !result.user) {
-          setMessage(result.ok ? "Unable to verify this code. Request a new code and try again." : result.message);
-          return;
-        }
-        const client = supabase;
-        if (!client) {
-          setMessage("Account service is not configured.");
-          return;
-        }
-        const { error } = await client.from("profiles").update({ phone }).eq("id", result.user.id);
-        if (error) {
-          setMessage("Phone verified, but your profile could not be updated. Please sign in and update your profile.");
-          return;
-        }
-        setMessage("Your email and phone are verified. Your account is ready.");
-        setOtp("");
-        window.location.hash = "/account/profile";
+          window.location.hash = "/account/profile";
       } finally {
         setPending(false);
       }
       return;
     }
 
-    const nextErrors: Partial<Record<keyof AuthDraft | "phone" | "otp", string>> = validateAuthDraft(mode, draft);
-    if (mode === "sign-up") {
-      if (!PHONE_PATTERN.test(phone.trim())) nextErrors.phone = "Use international format, for example +919876543210.";
-    }
+    const nextErrors: Partial<Record<keyof AuthDraft | "otp", string>> = validateAuthDraft(mode, draft);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     setPending(true);
@@ -149,7 +115,7 @@ function CandidateAuthPreview() {
           <p className="eyebrow">WELCOME TO PUDUCHERRY CAREERS</p>
           <h3>Make your next move with confidence.</h3>
           <p>One account to manage your candidate profile, keep your resume ready and follow your applications.</p>
-          <div className="auth-trust-list"><span>✓ Email verification</span><span>✓ Phone verification</span><span>✓ Private candidate profile</span></div>
+          <div className="auth-trust-list"><span>✓ Email verification</span><span>✓ Password-protected account</span><span>✓ Private candidate profile</span></div>
           <span className="auth-welcome-orbit auth-orbit-one" /><span className="auth-welcome-orbit auth-orbit-two" />
         </aside>
         <div className="auth-card">
@@ -170,20 +136,19 @@ function CandidateAuthPreview() {
                 </div>
               )}
               <div className="auth-step-heading">
-                <p className="eyebrow">{step === "credentials" ? (mode === "sign-in" ? "WELCOME BACK" : "GET STARTED") : step === "email-otp" ? "STEP 1 OF 2 · EMAIL" : "STEP 2 OF 2 · PHONE"}</p>
-                <h3>{step === "credentials" ? (mode === "sign-in" ? "Sign in to your account" : "Create your candidate account") : step === "email-otp" ? "Verify your email" : "Verify your phone"}</h3>
-                <p>{step === "email-otp" ? `Enter the code sent to ${draft.email}.` : step === "phone-otp" ? `Enter the SMS code sent to ${phone}.` : "Enter your details to continue securely."}</p>
+                <p className="eyebrow">{step === "credentials" ? (mode === "sign-in" ? "WELCOME BACK" : "GET STARTED") : "EMAIL VERIFICATION"}</p>
+                <h3>{step === "credentials" ? (mode === "sign-in" ? "Sign in to your account" : "Create your candidate account") : "Verify your email"}</h3>
+                <p>{step === "email-otp" ? `Enter the code sent to ${draft.email}.` : "Enter your details to continue securely."}</p>
               </div>
               <form className="auth-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
                 {step === "credentials" && mode === "sign-up" && <label><span>Full name *</span><input autoComplete="name" value={draft.fullName} onChange={(event) => updateField("fullName", event.target.value)} aria-invalid={Boolean(errors.fullName)} />{errors.fullName && <small className="field-error">{errors.fullName}</small>}</label>}
                 {step === "credentials" && <label><span>Email address *</span><input type="email" autoComplete="email" value={draft.email} onChange={(event) => updateField("email", event.target.value)} aria-invalid={Boolean(errors.email)} />{errors.email && <small className="field-error">{errors.email}</small>}</label>}
-                {step === "credentials" && mode === "sign-up" && <label><span>Mobile number *</span><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+919876543210" value={phone} onChange={(event) => setPhone(event.target.value)} aria-invalid={Boolean(errors.phone)} />{errors.phone && <small className="field-error">{errors.phone}</small>}<small className="auth-help">Include country code. We’ll verify this number by SMS.</small></label>}
                 {step === "credentials" && <label><span>Password *</span><input type="password" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={draft.password} onChange={(event) => updateField("password", event.target.value)} aria-invalid={Boolean(errors.password)} />{errors.password && <small className="field-error">{errors.password}</small>}{mode === "sign-up" && <small className="auth-help">At least 12 characters.</small>}</label>}
                 {step === "credentials" && mode === "sign-up" && <label><span>Confirm password *</span><input type="password" autoComplete="new-password" value={draft.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} aria-invalid={Boolean(errors.confirmPassword)} />{errors.confirmPassword && <small className="field-error">{errors.confirmPassword}</small>}</label>}
                 {step !== "credentials" && <label><span>Six-digit verification code *</span><input className="otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} aria-invalid={Boolean(errors.otp)} />{errors.otp && <small className="field-error">{errors.otp}</small>}</label>}
-                <button className="auth-submit" type="submit" disabled={pending}>{pending ? "Please wait…" : step === "credentials" ? (mode === "sign-in" ? "Sign in" : "Send email code") : step === "email-otp" ? "Verify email and continue" : "Verify phone and finish"}</button>
+                <button className="auth-submit" type="submit" disabled={pending}>{pending ? "Please wait…" : step === "credentials" ? (mode === "sign-in" ? "Sign in" : "Send email code") : step === "email-otp" ? "Verify email and continue"}</button>
               </form>
-              {step !== "credentials" && <button className="auth-back" type="button" onClick={() => { setStep(step === "phone-otp" ? "email-otp" : "credentials"); setOtp(""); setMessage(""); }}>← Back</button>}
+              {step !== "credentials" && <button className="auth-back" type="button" onClick={() => { setStep("credentials"); setOtp(""); setMessage(""); }}>← Back</button>}
             </>
           )}
           {message && <p className="profile-success auth-feedback" role="status">{message}</p>}
