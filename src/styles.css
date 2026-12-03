@@ -201,3 +201,27 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .auth-submit:hover { background: #164e45; }
 .auth-warning { margin: 17px 0 0; color: #788780; font-size: 10px; line-height: 1.7; }
 @media (max-width: 640px) { .auth-section { padding-top: 54px; } .auth-card { padding: 18px 15px; } .auth-submit { width: 100%; } }
+
+
+.resume-upload-section { max-width: 760px; margin: 30px 0 72px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.resume-heading h2 { margin: 0; font: 800 22px/1.2 Manrope, sans-serif; letter-spacing: -.04em; }
+.resume-heading .eyebrow { margin-bottom: 8px; }
+.resume-upload-control { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; margin-top: 20px; padding: 5px; overflow: hidden; border: 1px solid #e5e9e4; border-radius: 12px; background: #fbfcfa; }
+.resume-file-picker { display: flex; align-items: center; flex: 1; min-width: 0; gap: 10px; padding: 0 10px; color: #596b64; cursor: pointer; font-size: 12px; }
+.resume-file-picker > span:first-child { font-size: 19px; }
+.resume-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-file-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.resume-upload-button { position: relative; z-index: 2; min-width: 92px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 9px; color: #fff; background: #ed7957; font-size: 11px; font-weight: 800; cursor: pointer; transition: background .2s ease, min-width .25s ease; }
+.resume-upload-button:disabled { cursor: not-allowed; opacity: .75; }
+.resume-uploading { border-color: #ed7957; background: #ed7957; }
+.resume-uploading .resume-file-picker { display: none; }
+.resume-uploading .resume-upload-button { flex: 1; color: #fff; background: transparent; }
+.resume-progress-track { position: absolute; right: 5px; bottom: 0; left: 5px; height: 4px; overflow: hidden; border-radius: 0 0 8px 8px; background: rgba(30,31,35,.2); }
+.resume-progress-track span { display: block; height: 100%; border-radius: inherit; background: #202126; transition: width .15s linear; }
+.resume-complete { border-color: #202126; background: #202126; }
+.resume-complete .resume-file-picker { display: none; }
+.resume-complete .resume-upload-button { flex: 1; color: #b9bac0; background: transparent; }
+.resume-message, .resume-current { margin: 12px 2px 0; color: #54704d; font-size: 11px; line-height: 1.6; }
+.resume-error { color: #a33f35; }
+.resume-upload-section .profile-intro { max-width: 560px; }
+@media (max-width: 640px) { .resume-upload-section { padding: 18px 14px; } .resume-upload-button { min-width: 78px; padding: 0 12px; } }
