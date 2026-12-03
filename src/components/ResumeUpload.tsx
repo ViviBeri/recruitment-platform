@@ -39,10 +39,11 @@ export default function ResumeUpload() {
     let active = true;
     async function loadResume() {
       if (!supabase) return;
-      const { data: userData } = await supabase.auth.getUser();
+      const client = supabase;
+      const { data: userData } = await client.auth.getUser();
       const userId = userData.user?.id;
       if (!userId) return;
-      const { data } = await supabase
+      const { data } = await client
         .from("resumes")
         .select("id, original_name, uploaded_at")
         .eq("candidate_id", userId)
@@ -77,13 +78,14 @@ export default function ResumeUpload() {
 
   async function uploadResume() {
     if (!supabase || !selectedFile) return;
+    const client = supabase;
     setMessage("");
     setProgress(0);
     setStatus("uploading");
     try {
       const [{ data: sessionData }, { data: userData }] = await Promise.all([
-        supabase.auth.getSession(),
-        supabase.auth.getUser(),
+        client.auth.getSession(),
+        client.auth.getUser(),
       ]);
       const session = sessionData.session;
       const userId = userData.user?.id;
@@ -121,7 +123,7 @@ export default function ResumeUpload() {
         },
         onSuccess: () => {
           void (async () => {
-            const { data, error } = await supabase
+            const { data, error } = await client
               .from("resumes")
               .insert({
                 candidate_id: userId,
@@ -131,7 +133,7 @@ export default function ResumeUpload() {
               .select("id, original_name, uploaded_at")
               .single();
             if (error || !data) {
-              await supabase.storage.from("resumes").remove([objectPath]);
+              await client.storage.from("resumes").remove([objectPath]);
               setStatus("error");
               setMessage("The file uploaded but its profile record could not be saved. Please retry.");
               return;
