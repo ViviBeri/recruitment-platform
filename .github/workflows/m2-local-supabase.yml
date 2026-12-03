@@ -53,7 +53,7 @@ jobs:
                 value="${value%\"}"
                 value="${value#\"}"
                 echo "::add-mask::$value"
-                printf '%s=%s\\n' "$name" "$value" >> "$GITHUB_ENV"
+                printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
                 ;;
             esac
           done < "$RUNNER_TEMP/supabase.env"
