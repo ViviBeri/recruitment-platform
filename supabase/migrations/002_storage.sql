@@ -10,7 +10,7 @@ create policy "resumes bucket: upload"
     and (storage.foldername(name))[1] = auth.uid()::text
     and array_length(storage.foldername(name), 1) = 1
     and pg_catalog.strpos(name, '..') = 0
-    and lower(name) ~ '\\.(pdf|doc|docx)$'
+    and lower(name) ~ '\.(pdf|doc|docx)$'
     and case
           when (metadata->>'size') ~ '^[0-9]{1,9}$'
             then (metadata->>'size')::bigint between 1 and 5242880
