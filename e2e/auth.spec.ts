@@ -45,3 +45,63 @@ test("registration rejects passwords shorter than 12 characters before network a
   await expect(page.getByText("Use at least 12 characters for this preview.")).toBeVisible();
   expect(authRequests).toBe(0);
 });
+
+test("authenticated candidate can open the RLS-backed profile and sign out", async ({ page }) => {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(JSON.stringify({
+    sub: "candidate-a",
+    role: "authenticated",
+    aud: "authenticated",
+    exp: now + 3600,
+    iat: now,
+  })).toString("base64url");
+  const accessToken = `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.${payload}.signature`;
+
+  await page.route("**/auth/v1/token?grant_type=password**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        access_token: accessToken,
+        token_type: "bearer",
+        expires_in: 3600,
+        refresh_token: "test-refresh-token",
+        user: {
+          id: "candidate-a",
+          aud: "authenticated",
+          role: "authenticated",
+          email: "candidate-a@example.test",
+          email_confirmed_at: new Date().toISOString(),
+          app_metadata: { provider: "email", providers: ["email"] },
+          user_metadata: { full_name: "Candidate A", role: "candidate" },
+          identities: [],
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      }),
+    });
+  });
+  await page.route("**/rest/v1/profiles**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ id: "candidate-a", full_name: "Candidate A", phone: null }),
+    });
+  });
+  await page.route("**/auth/v1/logout**", async (route) => {
+    await route.fulfill({ status: 204, body: "" });
+  });
+
+  await page.goto("/#candidate-access");
+  await page.getByLabel("Email address *").fill("candidate-a@example.test");
+  await page.getByLabel("Password *").fill("correct-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page).toHaveURL(/#\/account\/profile$/);
+  await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
+  await expect(page.getByLabel("Full name")).toHaveValue("Candidate A");
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/#\/sign-in\?next=/);
+  await expect(page.getByRole("heading", { name: "Candidate account access" })).toBeVisible();
+});
