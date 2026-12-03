@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 import { readCandidateProfile, updateCandidateProfile } from "./candidateProfile";
 
 function fakeClient(result: unknown) {
@@ -8,7 +10,7 @@ function fakeClient(result: unknown) {
   const select = vi.fn(() => ({ eq, single }));
   const update = vi.fn(() => ({ select }));
   const from = vi.fn(() => ({ select, update }));
-  return { from, select, eq, update, single, maybeSingle } as never;
+  return { from, select, eq, update, single, maybeSingle } as unknown as SupabaseClient<Database>;
 }
 
 describe("candidate profile data access", () => {
