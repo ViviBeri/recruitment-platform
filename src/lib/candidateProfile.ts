@@ -21,6 +21,7 @@ export async function updateCandidateProfile(
   const { data, error } = await client
     .from("profiles")
     .update({ full_name: profile.full_name.trim(), phone: profile.phone?.trim() || null })
+    .eq("id", profile.id)
     .select("id, full_name, phone")
     .single();
   if (error || !data) throw new Error("Unable to save your profile.");
