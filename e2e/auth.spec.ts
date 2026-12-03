@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("anonymous candidate is redirected from the protected profile to sign-in", async ({ page }) => {
   await page.goto("/#/account/profile");
   await expect(page).toHaveURL(/#\/sign-in\?next=/);
-  await expect(page.getByRole("heading", { name: "Candidate account access" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your next opportunity starts here" })).toBeVisible();
   await expect(page.getByLabel("Email address *")).toBeVisible();
 });
 
