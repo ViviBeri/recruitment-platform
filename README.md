@@ -2,7 +2,7 @@
 
 A zero-budget, mobile-first recruitment platform planned for the Puducherry launch market. The product will connect candidates with verified employers and provide administrator-controlled employer verification, job approval, moderation and auditability.
 
-> **Development status: M2 passed; M3 frontend foundation, candidate profile preview and candidate access preview implemented.** This is not yet a production recruitment portal. Authentication, employer workflows and administrator interfaces are not implemented.
+ > **Development status: M2 passed; M3 frontend foundation and M4 authentication/protected-profile implementation are complete in separate development branches, with local CI and browser-mock tests passing.** Hosted Supabase Auth and production deployment remain unverified. This is not yet a production recruitment portal.
 
 ## Product scope
 
@@ -27,7 +27,7 @@ The default branch currently retains legacy static website files from the reposi
 
 ## Current implementation status
 
-**Overall estimated completion: 30%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
+**Overall estimated completion: 38%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
 
 | Workstream | Status | Estimate |
 |---|---|---:|
@@ -35,11 +35,11 @@ The default branch currently retains legacy static website files from the reposi
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
 | M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
-| React/TypeScript frontend, typed schema/client scaffold | CI run #24 passed: typecheck, 16 tests and production build | 75% |
+| React/TypeScript frontend and typed schema | M3 foundation and candidate previews implemented | 80% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
-| Frontend-to-Supabase integration | Not implemented | 0% |
-| End-to-end, accessibility and mobile testing | Not implemented | 0% |
+| Candidate Auth, session and protected profile integration | M4 implemented; browser mocks and local RLS checks passed; hosted project not configured | 80% |
+| Browser authentication tests | 4 Playwright Chromium tests passed using mocked Supabase endpoints | 50% |
 | Production hosting and launch readiness | Not implemented | 0% |
 
 ## M2 validation evidence
@@ -56,11 +56,13 @@ The earlier [run #17](https://github.com/ViviBeri/recruitment-platform/actions/r
 
 A green local CI run is a sign-off for the tested migration and authorization contract. It is not a production deployment or a hosted Supabase certification.
 
-## M3 frontend evidence
+## M3 and M4 frontend evidence
 
-- [Frontend CI run #24](https://github.com/ViviBeri/recruitment-platform/actions/runs/47068035295) passed TypeScript checks, all 16 unit tests across 4 files and the Vite production build.
-- The active [M3 branch](https://github.com/ViviBeri/recruitment-platform/tree/m3/frontend-foundation) contains the responsive public preview, typed M2 database definitions, guarded browser Supabase client factory, candidate profile validation form, and sign-in/registration preview.
-- Authentication and profile previews perform local validation only. No account is created, no profile is saved, and no password or form data is transmitted. The Supabase client remains unconfigured because no hosted project or credentials have been approved.
+- [M3 Frontend CI run #24](https://github.com/ViviBeri/recruitment-platform/actions/runs/47068035295) passed the original 16 unit tests and production build.
+- The [M4 branch](https://github.com/ViviBeri/recruitment-platform/tree/m4/real-auth) adds Supabase sign-up/sign-in/sign-out, session restoration, protected candidate profile routing, same-origin return-path validation, profile read/update via the authenticated client and sign-out cache cleanup.
+- [M4 Frontend CI run #58](https://github.com/ViviBeri/recruitment-platform/actions/runs/47075669807) passed TypeScript, 31 unit tests, 4 Playwright browser tests and production build.
+- [M4 local Supabase run #22](https://github.com/ViviBeri/recruitment-platform/actions/runs/47069258994) passed the unchanged M2 suite plus cross-candidate profile read/update isolation checks.
+- Playwright tests use mocked Supabase endpoints. They verify browser behavior, not hosted Supabase configuration, live email confirmation or production RLS.
 
 ## Branch strategy
 
@@ -68,15 +70,16 @@ A green local CI run is a sign-off for the tested migration and authorization co
 - `archive/macsur-pharmaa-2026-12-03` — preserved snapshot of the previous repository state.
 - `m2/frozen-v3.3-migrations` — frozen migration baseline; do not modify during harness debugging.
 - `m2/local-ci-validation` — completed M2 CI and test-harness baseline.
-- `m3/frontend-foundation` — active frontend foundation and CI work.
+- `m3/frontend-foundation` — frontend foundation and CI baseline.
+- `m4/real-auth` — active real-auth, protected profile, browser tests and local RLS regression work.
 
 ## Immediate next steps
 
-1. Review the responsive public preview, account-access preview and candidate profile form on mobile and desktop.
-2. Connect real candidate authentication and protected profile routes only after an approved hosted Supabase project is available.
-3. Add secure profile persistence and private resume upload against the existing RLS and Storage policies.
+1. Configure a hosted Supabase project only after explicit project-creation approval; set Email Auth minimum password length to 12 and verify email confirmation/redirect settings.
+2. Run live sign-up, sign-in, session expiry/refresh, sign-out and candidate A/B RLS checks against that hosted project.
+3. Extend profile persistence and add private resume upload against the existing RLS and Storage policies.
 4. Implement candidate applications, employer onboarding/job management and admin moderation.
-5. Add end-to-end, mobile, accessibility, privacy, retention and backup/export validation.
+5. Add mobile, accessibility, privacy, retention and backup/export validation.
 6. Confirm brand/domain and approved free hosting before a Puducherry pilot.
 
 ## Development and security rules
@@ -87,7 +90,7 @@ A green local CI run is a sign-off for the tested migration and authorization co
 - Never expose service-role credentials, JWT signing secrets or real candidate data in commits, logs or screenshots.
 - Keep resumes private; never use a public bucket for candidate documents.
 - Prefer GitHub Actions and the repository's built-in token for repository automation.
-- No hosted Supabase project, production credentials or paid services are part of the current validation work.
+- No hosted Supabase project, production credentials or paid services are part of the current validation work. Browser tests use only fake test endpoints and fixture tokens.
 
 ## Project links
 
