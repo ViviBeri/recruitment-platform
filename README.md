@@ -35,7 +35,7 @@ The default branch currently retains legacy static website files from the reposi
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
 | M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
-| React/TypeScript public frontend foundation | Implemented; frontend CI run #2 passed | 60% |
+| React/TypeScript frontend, typed schema/client scaffold | CI run #9 passed: typecheck, 8 tests and production build | 75% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
 | Frontend-to-Supabase integration | Not implemented | 0% |
@@ -55,6 +55,11 @@ The earlier [run #17](https://github.com/ViviBeri/recruitment-platform/actions/r
 - [Successful migration and smoke run #10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584) remains the original baseline smoke evidence.
 
 A green local CI run is a sign-off for the tested migration and authorization contract. It is not a production deployment or a hosted Supabase certification.
+
+## M3 frontend evidence
+
+- [Frontend CI run #9](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030896110) passed TypeScript checks, all 8 unit tests and the Vite production build.
+- The active [M3 branch](https://github.com/ViviBeri/recruitment-platform/tree/m3/frontend-foundation) contains the responsive public preview, typed M2 database definitions and a guarded browser Supabase client factory. The client remains unconfigured because no hosted project or credentials have been approved.
 
 ## Branch strategy
 
