@@ -42,8 +42,10 @@ function CandidateAuthPreview() {
       setErrors({});
       if (!result.ok) {
         setMessage(result.message);
-      } else if (mode === "sign-up" && !result.user?.id) {
+      } else if (!result.user?.id && mode === "sign-up") {
         setMessage("If the address can be registered, a confirmation message will be sent.");
+      } else if (!result.user?.id) {
+        setMessage("Unable to complete authentication. Check your details and try again.");
       } else {
         setMessage("Authentication successful.");
         const params = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
