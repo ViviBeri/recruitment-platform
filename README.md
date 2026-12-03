@@ -43,7 +43,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. This br
 
 ## CI
 
-The `Frontend CI` workflow runs TypeScript checks, unit tests and a production build. The previous foundation run passed all 8 tests; this candidate profile milestone adds 4 focused validation tests. The current branch commit must pass CI before this milestone is marked green.
+The `Frontend CI` workflow runs TypeScript checks, unit tests and a production build. [Frontend CI run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47033024375) passed: TypeScript checks, all 12 tests across 3 files, and the Vite production build. The candidate profile validation tests account for 4 of those 12 tests.
 
 ## Next milestones
 
