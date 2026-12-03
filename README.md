@@ -2,7 +2,7 @@
 
 A zero-budget, mobile-first recruitment platform planned for the Puducherry launch market. The product will connect candidates with verified employers and provide administrator-controlled employer verification, job approval, moderation and auditability.
 
-> **Development status: M2 passed; M3 frontend foundation and candidate profile preview implemented.** This is not yet a production recruitment portal. Authentication, employer workflows and administrator interfaces are not implemented.
+> **Development status: M2 passed; M3 frontend foundation, candidate profile preview and candidate access preview implemented.** This is not yet a production recruitment portal. Authentication, employer workflows and administrator interfaces are not implemented.
 
 ## Product scope
 
@@ -27,7 +27,7 @@ The default branch currently retains legacy static website files from the reposi
 
 ## Current implementation status
 
-**Overall estimated completion: 27%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
+**Overall estimated completion: 30%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
 
 | Workstream | Status | Estimate |
 |---|---|---:|
@@ -35,7 +35,7 @@ The default branch currently retains legacy static website files from the reposi
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
 | M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
-| React/TypeScript frontend, typed schema/client scaffold | CI run #17 passed: typecheck, 12 tests and production build | 75% |
+| React/TypeScript frontend, typed schema/client scaffold | CI run #24 passed: typecheck, 16 tests and production build | 75% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
 | Frontend-to-Supabase integration | Not implemented | 0% |
@@ -58,9 +58,9 @@ A green local CI run is a sign-off for the tested migration and authorization co
 
 ## M3 frontend evidence
 
-- [Frontend CI run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47033024375) passed TypeScript checks, all 12 unit tests across 3 files and the Vite production build.
-- The active [M3 branch](https://github.com/ViviBeri/recruitment-platform/tree/m3/frontend-foundation) contains the responsive public preview, typed M2 database definitions, guarded browser Supabase client factory and a candidate profile form with client-side validation.
-- Candidate profile values are temporary page state only: no account is created and no profile data is persisted or transmitted. The Supabase client remains unconfigured because no hosted project or credentials have been approved.
+- [Frontend CI run #24](https://github.com/ViviBeri/recruitment-platform/actions/runs/47068035295) passed TypeScript checks, all 16 unit tests across 4 files and the Vite production build.
+- The active [M3 branch](https://github.com/ViviBeri/recruitment-platform/tree/m3/frontend-foundation) contains the responsive public preview, typed M2 database definitions, guarded browser Supabase client factory, candidate profile validation form, and sign-in/registration preview.
+- Authentication and profile previews perform local validation only. No account is created, no profile is saved, and no password or form data is transmitted. The Supabase client remains unconfigured because no hosted project or credentials have been approved.
 
 ## Branch strategy
 
@@ -72,8 +72,8 @@ A green local CI run is a sign-off for the tested migration and authorization co
 
 ## Immediate next steps
 
-1. Review the responsive public preview and candidate profile validation on mobile and desktop.
-2. Implement candidate authentication and protected profile routes after an approved hosted Supabase project is available.
+1. Review the responsive public preview, account-access preview and candidate profile form on mobile and desktop.
+2. Connect real candidate authentication and protected profile routes only after an approved hosted Supabase project is available.
 3. Add secure profile persistence and private resume upload against the existing RLS and Storage policies.
 4. Implement candidate applications, employer onboarding/job management and admin moderation.
 5. Add end-to-end, mobile, accessibility, privacy, retention and backup/export validation.
