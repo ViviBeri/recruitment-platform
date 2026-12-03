@@ -1,76 +1,68 @@
 # Recruitment Platform
 
-A zero-budget, mobile-first recruitment platform planned for Puducherry. This branch continues M3 after the M2 database and authorization contract passed local CI.
+A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds real Supabase authentication and a protected candidate profile flow on top of the M2 database/RLS baseline.
 
-## Verified baseline
+## M4 implementation status
 
-- [M2 local Supabase validation — run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) passed.
-- Both frozen migrations apply to a fresh disposable Supabase stack.
-- Private resume bucket, smoke checks, and required authorization/Storage assertions passed.
-- M2 migration source remains on `m2/frozen-v3.3-migrations`; this branch builds on the completed `m2/local-ci-validation` branch.
-- No hosted Supabase project, production credentials or paid services are used.
-
-## M3 status
-
-**Overall estimated project completion: 29%.**
+**Estimated overall project completion: 36%.** This is an engineering progress estimate, not a production-readiness score. The UI foundation is substantially ahead of employer workflows, applications, moderation and launch readiness.
 
 | Workstream | Status | Estimate |
 |---|---|---:|
 | Product scope and MVP requirements | Defined | 100% |
-| M2 schema and authorization contract | Passed local CI | 100% |
-| React/TypeScript application shell | Implemented; frontend CI green | 75% |
-| Responsive public job discovery preview | Implemented with tested filters | 75% |
-| Typed M2 database schema and guarded Supabase client | Implemented as an unconnected scaffold | 100% |
-| Candidate profile form and client-side validation | Implemented as a non-persistent preview | 60% |
-| Candidate sign-in/registration experience | Implemented as a validation-only, non-networked preview | 45% |
-| Supabase Auth and live data integration | Not started; no hosted project configured | 0% |
-| Candidate account, resume and application workflows | Not started | 0% |
+| M2 schema and authorization contract | Local CI passed; frozen | 100% |
+| React/TypeScript application shell and public discovery preview | Implemented | 75% |
+| Supabase browser client and typed schema | Implemented; public env only | 100% |
+| Candidate email/password Auth integration | Implemented; hosted project not configured | 75% |
+| Session restore, refresh/sign-out state handling | Implemented; local unit coverage | 75% |
+| Protected candidate profile route | Implemented with same-origin return path validation | 75% |
+| Candidate profile read/update | M2 fields only; relies on RLS | 60% |
+| Candidate cross-account RLS regression tests | Passed in disposable local Supabase CI | 100% |
+| Hosted Auth configuration and live end-to-end verification | Not verified; no hosted project | 0% |
+| Candidate resumes and applications | Not started | 0% |
 | Employer onboarding and job management | Not started | 0% |
 | Admin moderation dashboard | Not started | 0% |
 | End-to-end/mobile/accessibility testing | Not started | 0% |
 | Production hosting and launch readiness | Not started | 0% |
 
-## Implemented frontend
+## M4 changes
 
-- React 19, TypeScript, Vite and Vitest with strict type checks.
-- Responsive Puducherry job discovery preview with search, category/location filters and empty state.
-- Typed database definitions for the six M2 tables and audited RPCs.
-- Guarded Supabase browser-client factory that accepts only a public URL/key pair and stays disabled when configuration is absent.
-- Candidate profile preview with required-field validation, email validation, optional Indian mobile validation, and headline/summary length limits.
-- Candidate sign-in and registration preview with email validation, required-password checks, 12-character registration password minimum, and confirmation matching.
-- Accessible field labels, inline errors, invalid-state attributes and success feedback.
-- Candidate profile and account-form values exist only in temporary React state. They are not persisted or transmitted. No authentication request or account creation occurs; switching auth modes or refreshing clears the fields.
-- Never enter real passwords or sensitive personal data in these preview forms.
-- Sample listings are fictional demonstration data, not live vacancies. No applications can be submitted.
-- No remote font dependency; system fonts keep the initial shell self-contained.
+- Candidate registration and sign-in now call Supabase Auth; sign-out calls Supabase Auth and clears the in-memory profile cache through the auth-state transition.
+- Session restoration uses `getSession()`; `onAuthStateChange` tracks sign-in, token refresh and sign-out events. Supabase client handles token refresh.
+- Authentication failures use one generic message rather than exposing account-existence details. Passwords, tokens and email addresses are not logged.
+- The candidate profile route is protected. Anonymous access redirects to sign-in, and the intended path is validated as a same-origin path before it is restored.
+- Candidate profile read/update uses the authenticated Supabase client. The database's existing `profiles` RLS policies remain the authorization boundary.
+- M4 RLS tests prove candidate A cannot read or update candidate B's profile row in the disposable local Supabase stack.
+- Profile persistence is deliberately limited to the existing M2 columns: `full_name` and `phone`. M3 preview-only fields such as skills, education and summary are not stored.
+- No M2 migration or RLS policy was changed.
 
-## CI
+## Password and environment configuration
 
-The `Frontend CI` workflow runs TypeScript checks, unit tests and a production build. [Frontend CI run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47033024375) passed: TypeScript checks, all 12 tests across 3 files, and the Vite production build. The candidate profile validation tests account for 4 of those 12 tests. The next CI run will include 4 additional authentication-form validation tests.
+- Registration requires at least 12 characters in client validation.
+- Local Supabase Auth enforces the same server-side minimum through `auth.minimum_password_length = 12` in `supabase/config.toml`.
+- Before hosted registration is enabled, set **Authentication → Sign In / Providers → Email → Minimum password length** to **12** in the hosted Supabase dashboard and verify the saved value. This has not been done because no hosted project has been authorized or created.
+- Browser configuration accepts only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The service-role key must never be placed in frontend code or a `VITE_` variable.
+- See [M4 Auth configuration](supabase/tests/m4-auth-settings.md) and [Supabase password security](https://supabase.com/docs/guides/auth/password-security).
 
-## Next milestones
+## Tests and CI
 
-1. Verify the candidate authentication preview with type checking, unit tests and production build.
-2. Add real candidate authentication and protected profile routes only after a hosted Supabase project is explicitly approved.
-3. Configure only the public URL and anon key through Vite environment variables; never expose a service-role key.
-4. Implement secure profile read/update and private resume upload with server-enforced authorization and explicit size/type validation.
-5. Implement candidate applications, employer onboarding/job submission, and admin-only moderation using the existing RLS policies and audited RPCs.
-6. Add end-to-end tests for candidate, employer, admin and anonymous roles.
-7. Complete privacy, deletion, retention, backup/export, accessibility and mobile checks before launch.
+- Frontend CI runs TypeScript checks, Vitest and the Vite production build.
+- M4 local Supabase CI starts a disposable stack, applies the unchanged M2 migrations, runs the complete M2 authorization suite, then runs M4 cross-candidate read/update isolation assertions.
+- The frontend suite contains the original 16 M3 tests plus 14 M4 unit tests (30 total), subject to the latest CI result.
+- Local database tests do not prove hosted project configuration or live email delivery.
 
-## Security rules
+## Security boundaries
 
-- Never put a Supabase service-role key in frontend code or Vite environment variables.
-- Keep resumes in the private bucket and use short-lived signed access only where the product flow requires it.
-- Do not bypass or weaken the M2 RLS policies in frontend code.
-- Keep the frozen migration branch unchanged.
-- No production credentials, hosted project or paid infrastructure without explicit approval.
-- Treat profile preview input as untrusted and non-persistent; do not enter sensitive personal data in this demo.
+- Never commit real credentials, service-role keys, passwords, access tokens or refresh tokens.
+- Never log passwords, tokens or email addresses.
+- Keep the M2 migration baseline and its policies unchanged unless a separately reviewed change lists the exact policy delta and rationale.
+- Keep candidate resumes in the private bucket; do not expose public object URLs.
+- Client-side route checks are not authorization. Database RLS remains authoritative.
+- No hosted Supabase project, production credentials or paid infrastructure without explicit approval.
 
 ## Branches
 
 - `main` — project overview.
-- `archive/macsur-pharmaa-2026-12-03` — preserved previous repository state.
 - `m2/frozen-v3.3-migrations` — frozen database baseline.
-- `m2/local-ci-validation` — M2 validation and test harness.
-- `m3/frontend-foundation` — active frontend implementation.
+- `m2/local-ci-validation` — M2 local validation and authorization suite.
+- `m3/frontend-foundation` — frontend foundation.
+- `m4/real-auth` — active M4 authentication and protected profile implementation.
