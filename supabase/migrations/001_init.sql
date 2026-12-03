@@ -183,26 +183,7 @@ $$;
 revoke all on function public.is_employer_verified(uuid) from public;
 grant execute on function public.is_employer_verified(uuid) to anon, authenticated;
 
-create or replace function public.is_job_open_to_apply(p_job_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.jobs j
-    join public.employers e on e.id = j.employer_id
-    where j.id = p_job_id
-      and j.status = 'approved'
-      and j.expires_at > pg_catalog.now()
-      and e.verification_status = 'verified'
-  );
-$$;
 
-revoke all on function public.is_job_open_to_apply(uuid) from public;
-grant execute on function public.is_job_open_to_apply(uuid) to anon, authenticated;
 
 -- ---------------- jobs ----------------
 --
@@ -240,6 +221,27 @@ create table public.jobs (
   created_at timestamptz not null default now(),
   constraint jobs_expires_after_created check (expires_at > created_at)
 );
+
+create or replace function public.is_job_open_to_apply(p_job_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.jobs j
+    join public.employers e on e.id = j.employer_id
+    where j.id = p_job_id
+      and j.status = 'approved'
+      and j.expires_at > pg_catalog.now()
+      and e.verification_status = 'verified'
+  );
+$$;
+
+revoke all on function public.is_job_open_to_apply(uuid) from public;
+grant execute on function public.is_job_open_to_apply(uuid) to anon, authenticated;
 
 alter table public.jobs enable row level security;
 
