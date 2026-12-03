@@ -34,7 +34,7 @@ The default branch currently retains legacy static website files from the reposi
 | Product scope and MVP requirements | Defined | 100% |
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
-| M2 authorization and Storage contract | Test harness executing; one fixture defect being corrected | 35% |
+| M2 authorization and Storage contract | Corrected fixture committed; full CI rerun in progress | 40% |
 | Candidate frontend and flows | Not implemented | 0% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
@@ -47,7 +47,7 @@ The default branch currently retains legacy static website files from the reposi
 The M2 baseline is being validated on the isolated branch using a disposable Supabase stack. The workflow applies the migrations, creates the private resumes bucket, verifies schema/RLS/storage smoke checks, creates local authentication fixtures and runs the SQL authorization suite.
 
 - [Successful migration and smoke run #10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584): both migrations applied; six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies passed.
-- [Authorization run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816): migrations, smoke checks and four GoTrue fixtures passed. SQL assertions T1–T30 and T30b-i passed. T30b-ii stopped because its test fixture attempted to update immutable `created_at`; the production trigger correctly rejected that update. The fixture is being corrected to insert the past timestamps initially. Tests after T30b-ii have not yet executed.
+- [Authorization run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816): migrations, smoke checks and four GoTrue fixtures passed. SQL assertions T1–T30 and T30b-i passed. T30b-ii stopped because its test fixture attempted to update immutable `created_at`; the production trigger correctly rejected that update. The fixture has now been corrected to insert the past timestamps initially. [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) is validating that correction and the remaining suite; no new test result is claimed until it completes.
 
 A successful smoke check is not a complete M2 security sign-off. **M3 remains blocked until the complete required authorization and Storage suite passes and its log is reviewed.**
 
