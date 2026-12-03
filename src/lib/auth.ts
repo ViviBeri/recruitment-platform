@@ -39,28 +39,6 @@ export async function verifySignupEmail(auth: AuthApi | null, email: string, tok
   }
 }
 
-export async function requestPhoneVerification(auth: AuthApi | null, phone: string): Promise<AuthResult> {
-  if (!auth) return { ok: false, message: "Account service is not configured." };
-  try {
-    const { data, error } = await auth.updateUser({ phone: phone.trim() });
-    if (error) return failed();
-    return { ok: true, user: data.user };
-  } catch {
-    return failed();
-  }
-}
-
-export async function verifyPhoneChange(auth: AuthApi | null, phone: string, token: string): Promise<AuthResult> {
-  if (!auth) return { ok: false, message: "Account service is not configured." };
-  try {
-    const { data, error } = await auth.verifyOtp({ phone: phone.trim(), token: token.trim(), type: "phone_change" });
-    if (error) return failed();
-    return { ok: true, user: data.user };
-  } catch {
-    return failed();
-  }
-}
-
 export async function signInCandidate(auth: AuthApi | null, email: string, password: string): Promise<AuthResult> {
   if (!auth) return { ok: false, message: "Account service is not configured." };
   try {
