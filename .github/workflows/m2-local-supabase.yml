@@ -45,12 +45,16 @@ jobs:
           cat "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
 
       - name: Create private resumes bucket after migrations
+        env:
+          PGPASSWORD: postgres
         run: |
-          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/tests/ci-create-resumes-bucket.sql
+          psql --host 127.0.0.1 --port 54322 --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file supabase/tests/ci-create-resumes-bucket.sql
 
       - name: Verify schema, RLS, bucket and storage policies
+        env:
+          PGPASSWORD: postgres
         run: |
-          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/tests/ci-smoke.sql
+          psql --host 127.0.0.1 --port 54322 --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file supabase/tests/ci-smoke.sql
 
       - name: Stop isolated Supabase stack
         if: always()
