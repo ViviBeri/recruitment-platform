@@ -30,10 +30,12 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. This br
 ## Frontend foundation
 
 - React 19, TypeScript, Vite and Vitest.
-- Strict TypeScript checks, unit tests for job filtering, and production build.
+- Strict TypeScript checks, unit tests for job filtering and Supabase configuration, and production build.
+- Typed database definitions for the six M2 tables and audited RPCs.
+- A guarded Supabase browser-client factory that accepts only a public URL/key pair and stays disabled when configuration is absent.
 - Responsive landing page with accessible navigation, search controls, preview listings and empty state.
 - Preview listings are fictional demonstration data. They are not live vacancies and cannot be applied to.
-- No authentication, database reads/writes, resume uploads or employer actions are claimed as implemented.
+- No authenticated session, database reads/writes, resume uploads or employer actions are claimed as implemented. No hosted Supabase project or keys have been created.
 - No remote font dependency; system fonts keep the initial shell self-contained.
 
 ## CI
@@ -42,8 +44,8 @@ The `Frontend CI` workflow runs dependency installation, TypeScript checks, unit
 
 ## Next milestones
 
-1. Confirm frontend CI passes; fix TypeScript, test or build failures.
-2. Add a typed Supabase client configured only through public Vite environment variables after a hosted project is approved.
+1. Confirm frontend CI passes with the typed database/client scaffold; fix any TypeScript or test failures.
+2. After a hosted Supabase project is explicitly approved, configure only the public URL and anon key through Vite environment variables.
 3. Implement candidate sign-up/sign-in, profile read/update and private resume upload with explicit size/type validation.
 4. Implement employer onboarding and job submission using the existing RLS policies.
 5. Implement admin-only employer/job moderation through the existing audited RPCs.
