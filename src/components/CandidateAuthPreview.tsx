@@ -75,7 +75,12 @@ function CandidateAuthPreview() {
           setMessage(result.ok ? "Unable to verify this code. Request a new code and try again." : result.message);
           return;
         }
-        const { error } = await supabase!.from("profiles").update({ phone }).eq("id", result.user.id);
+        const client = supabase;
+        if (!client) {
+          setMessage("Account service is not configured.");
+          return;
+        }
+        const { error } = await client.from("profiles").update({ phone }).eq("id", result.user.id);
         if (error) {
           setMessage("Phone verified, but your profile could not be updated. Please sign in and update your profile.");
           return;
@@ -89,7 +94,7 @@ function CandidateAuthPreview() {
       return;
     }
 
-    const nextErrors = validateAuthDraft(mode, draft);
+    const nextErrors: Partial<Record<keyof AuthDraft | "phone" | "otp", string>> = validateAuthDraft(mode, draft);
     if (mode === "sign-up") {
       if (!PHONE_PATTERN.test(phone.trim())) nextErrors.phone = "Use international format, for example +919876543210.";
     }
@@ -148,7 +153,7 @@ function CandidateAuthPreview() {
           <span className="auth-welcome-orbit auth-orbit-one" /><span className="auth-welcome-orbit auth-orbit-two" />
         </aside>
         <div className="auth-card">
-          {session ? (
+          {session && !(mode === "sign-up" && step !== "credentials") ? (
             <div className="auth-signed-in">
               <p className="eyebrow">ACCOUNT ACTIVE</p>
               <h3>You’re signed in.</h3>
