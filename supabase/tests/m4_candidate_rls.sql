@@ -5,6 +5,7 @@
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :'cand', true);
+select set_config('m4.other_candidate_id', :'oth', true);
 
 do $$
 declare
