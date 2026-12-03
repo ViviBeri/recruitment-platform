@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthProvider";
 
 export default function CandidateProfileWorkspace() {
-  const { session } = useAuth();
+  const { session, profileCache, cacheProfile } = useAuth();
   const [profile, setProfile] = useState<CandidateProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -16,15 +16,23 @@ export default function CandidateProfileWorkspace() {
       setLoading(false);
       return;
     }
+    if (profileCache?.id === session.user.id) {
+      setProfile(profileCache);
+      setLoading(false);
+      return;
+    }
     void readCandidateProfile(supabase, session.user.id).then((data) => {
-      if (active) setProfile(data);
+      if (active) {
+        setProfile(data);
+        if (data) cacheProfile(data);
+      }
     }).catch(() => {
       if (active) setMessage("Unable to load your profile.");
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [session?.user.id]);
+  }, [session?.user.id, profileCache, cacheProfile]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,6 +42,7 @@ export default function CandidateProfileWorkspace() {
     try {
       const updated = await updateCandidateProfile(supabase, profile);
       setProfile(updated);
+      cacheProfile(updated);
       setMessage("Profile saved.");
     } catch {
       setMessage("Unable to save your profile. Check the fields and try again.");
