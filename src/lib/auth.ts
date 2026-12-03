@@ -18,7 +18,7 @@ export async function signUpCandidate(auth: AuthApi | null, email: string, passw
       options: { data: { full_name: fullName.trim(), role: "candidate" } },
     });
     if (error) return { ok: false, message: GENERIC_AUTH_ERROR };
-    return { ok: true, user: data.user };
+    return { ok: true, user: data.session ? data.user : null };
   } catch {
     return { ok: false, message: GENERIC_AUTH_ERROR };
   }
