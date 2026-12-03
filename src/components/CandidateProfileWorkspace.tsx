@@ -1,0 +1,64 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { readCandidateProfile, updateCandidateProfile, type CandidateProfile } from "../lib/candidateProfile";
+import { supabase } from "../lib/supabase";
+import { useAuth } from "../lib/AuthProvider";
+
+export default function CandidateProfileWorkspace() {
+  const { session } = useAuth();
+  const [profile, setProfile] = useState<CandidateProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase || !session?.user.id) {
+      setLoading(false);
+      return;
+    }
+    void readCandidateProfile(supabase, session.user.id).then((data) => {
+      if (active) setProfile(data);
+    }).catch(() => {
+      if (active) setMessage("Unable to load your profile.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [session?.user.id]);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !profile) return;
+    setSaving(true);
+    setMessage("");
+    try {
+      const updated = await updateCandidateProfile(supabase, profile);
+      setProfile(updated);
+      setMessage("Profile saved.");
+    } catch {
+      setMessage("Unable to save your profile. Check the fields and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) return <main className="site-shell"><p role="status">Loading your profile…</p></main>;
+  if (!profile) return <main className="site-shell"><p role="alert">{message || "Your profile is unavailable."}</p></main>;
+
+  return (
+    <main className="site-shell profile-section">
+      <p className="eyebrow">PRIVATE CANDIDATE WORKSPACE</p>
+      <h1>My profile</h1>
+      <p className="profile-intro">Your profile is loaded and saved through Supabase. Database row-level security remains authoritative.</p>
+      <form className="profile-form" onSubmit={save}>
+        <div className="profile-fields">
+          <label><span>Full name</span><input required maxLength={100} value={profile.full_name} onChange={(event) => setProfile({ ...profile, full_name: event.target.value })} /></label>
+          <label><span>Phone</span><input type="tel" maxLength={20} value={profile.phone ?? ""} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} /></label>
+          <label><span>Account email</span><input value={session?.user.email ?? ""} readOnly /></label>
+        </div>
+        <div className="profile-actions"><a href="#/">Back to jobs</a><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></div>
+        {message && <p className="profile-success" role="status">{message}</p>}
+      </form>
+    </main>
+  );
+}
