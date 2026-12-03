@@ -83,7 +83,7 @@ The frozen baseline currently consists of:
 
 **Verified:** GitHub Actions run [#10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584) successfully applied both migrations and passed the smoke checks: six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies.
 
-**Not yet verified:** the complete M2 authorization suite. Run [#17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) successfully created all four local GoTrue fixtures and passed migrations, bucket creation and smoke checks. The SQL suite then passed T1–T30 and T30b-i before stopping at T30b-ii. Its fixture attempted to update `created_at`, which the `guard_job_update` trigger correctly rejects as an immutable identity field. This is a test-fixture defect, not evidence of an authorization-policy failure. The next correction inserts the expired job with both timestamps already set, preserving the production trigger.
+**Not yet verified:** the complete M2 authorization suite. Run [#17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) successfully created all four local GoTrue fixtures and passed migrations, bucket creation and smoke checks. The SQL suite then passed T1–T30 and T30b-i before stopping at T30b-ii. Its fixture attempted to update `created_at`, which the `guard_job_update` trigger correctly rejects as an immutable identity field. This is a test-fixture defect, not evidence of an authorization-policy failure. The test fixture correction is now committed in [569ecdd](https://github.com/ViviBeri/recruitment-platform/commit/569ecddfa35c65964f4c231ab9bcceabe991ae37): the expired job is inserted with both timestamps already set, preserving the production trigger. [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) is validating the corrected fixture and remaining suite.
 
 Run [#16](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028443366) was an earlier setup failure caused by quoted environment values being copied literally. That handoff was corrected and verified by run #17. Tests after T30b-ii have not yet executed; no full M2 sign-off is claimed.
 
@@ -112,13 +112,12 @@ No hosted Supabase project or production credentials are used by the local CI va
 ## Pending work
 
 ### Immediate — finish M2
-1. Correct T30b-ii to insert the expired job with explicit past `created_at` and `expires_at` values; do not weaken `guard_job_update`.
-2. Re-run the workflow and confirm all four local GoTrue fixtures are created.
-3. Execute every remaining assertion and capture exact test ID, role, SQLSTATE and error text for each failure.
-4. Fix harness defects separately from genuine RLS, trigger, RPC or Storage policy defects.
-5. Re-run until every mandatory case and the complete suite pass.
-6. Review the full test artifact against the frozen acceptance checklist; do not weaken assertions to make CI green.
-7. Export only the required local API URL and service-role key to later workflow steps, and mask both values in Actions logs.
+1. Review run #20 to confirm the corrected T30b-ii fixture passes and the suite reaches all remaining assertions.
+2. Capture exact test ID, role, SQLSTATE and error text for every subsequent failure.
+3. Fix harness defects separately from genuine RLS, trigger, RPC or Storage policy defects.
+4. Re-run until every mandatory case and the complete suite pass.
+5. Review the full test artifact against the frozen acceptance checklist; do not weaken assertions to make CI green.
+6. Keep only the required local API URL and service-role key in workflow environment variables, with both masked in Actions logs.
 
 ### After M2 — build the MVP
 1. Implement candidate registration, profile, resume upload, job search, saved jobs, applications and account deletion.
