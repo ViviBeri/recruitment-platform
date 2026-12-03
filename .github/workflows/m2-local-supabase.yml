@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - m2/local-ci-validation
+      - m4/real-auth
     paths:
       - "supabase/**"
       - ".github/workflows/m2-local-supabase.yml"
@@ -137,6 +138,17 @@ jobs:
           done
 
           echo "M2 authorization assertions passed. T12 remains covered by the migration/smoke workflow checks."
+
+      - name: Verify M4 cross-candidate RLS isolation
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql --host 127.0.0.1 --port 54322 --username postgres --dbname postgres \
+            --set ON_ERROR_STOP=1 --set "cand=$CAND_ID" --set "oth=$OTH_ID" \
+            --file supabase/tests/m4_candidate_rls.sql 2>&1 | tee m4-rls-output.log
+          grep -q "M4-RLS-READ PASS" m4-rls-output.log
+          grep -q "M4-RLS-UPDATE PASS" m4-rls-output.log
 
       - name: Upload M2 authorization test log
         if: always()
