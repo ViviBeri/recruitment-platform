@@ -1,16 +1,18 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
+import type { CandidateProfile } from "./candidateProfile";
+import { authReducer, initialAuthState } from "./session";
 import { supabase } from "./supabase";
 
 type AuthContextValue = {
-  session: Session | null;
+  session: import("@supabase/supabase-js").Session | null;
   loading: boolean;
-  clearCachedUserData: () => void;
+  profileCache: CandidateProfile | null;
+  cacheProfile: (profile: CandidateProfile) => void;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [state, dispatch] = useReducer(authReducer, initialAuthState);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,18 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (active) {
-        setSession(nextSession);
-        if (!nextSession) clearCachedUserData();
-      }
+      if (active) dispatch({ type: "SESSION_CHANGED", session: nextSession });
     });
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      setSession(error ? null : data.session);
+      dispatch({ type: "SESSION_CHANGED", session: error ? null : data.session });
       setLoading(false);
     }).catch(() => {
       if (active) {
-        setSession(null);
+        dispatch({ type: "SESSION_CHANGED", session: null });
         setLoading(false);
       }
     });
@@ -41,11 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  function clearCachedUserData() {
-    // Profile state is intentionally owned by authenticated screens; session changes unmount them.
-  }
-
-  const value = useMemo(() => ({ session, loading, clearCachedUserData }), [session, loading]);
+  const value = useMemo<AuthContextValue>(() => ({
+    session: state.session,
+    loading,
+    profileCache: state.profileCache,
+    cacheProfile: (profile) => dispatch({ type: "PROFILE_CACHED", profile }),
+  }), [state, loading]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
