@@ -5,7 +5,7 @@ import { GENERIC_AUTH_ERROR, signInCandidate, signOutCandidate, signUpCandidate 
 
 function fakeAuth(overrides: Record<string, unknown> = {}) {
   return {
-    signUp: vi.fn().mockResolvedValue({ data: { user: { id: "candidate-a" } }, error: null }),
+    signUp: vi.fn().mockResolvedValue({ data: { user: { id: "candidate-a" }, session: { access_token: "test-token" } }, error: null }),
     signInWithPassword: vi.fn().mockResolvedValue({ data: { user: { id: "candidate-a" } }, error: null }),
     signOut: vi.fn().mockResolvedValue({ error: null }),
     ...overrides,
@@ -22,6 +22,11 @@ describe("candidate authentication service", () => {
       password: "long-password-12",
       options: { data: { full_name: "A Candidate", role: "candidate" } },
     });
+  });
+
+  it("does not treat confirmation-only registration as an authenticated session", async () => {
+    const auth = fakeAuth({ signUp: vi.fn().mockResolvedValue({ data: { user: { id: "candidate-a" }, session: null }, error: null }) });
+    expect(await signUpCandidate(auth, "a@example.test", "long-password-12", "Candidate A")).toEqual({ ok: true, user: null });
   });
 
   it("maps invalid credentials to one generic message", async () => {
