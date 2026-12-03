@@ -2,7 +2,7 @@
 
 A zero-budget, mobile-first recruitment platform planned for the Puducherry launch market. The product will connect candidates with verified employers and provide administrator-controlled employer verification, job approval, moderation and auditability.
 
-> **Development status: M2 database/security validation in progress.** This is not yet a production recruitment portal. Candidate, employer and administrator interfaces are not implemented.
+> **Development status: M2 passed; M3 frontend foundation in progress.** This is not yet a production recruitment portal. Authentication, employer workflows and administrator interfaces are not implemented.
 
 ## Product scope
 
@@ -34,7 +34,7 @@ The default branch currently retains legacy static website files from the reposi
 | Product scope and MVP requirements | Defined | 100% |
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
-| M2 authorization and Storage contract | Corrected fixture committed; full CI rerun in progress | 40% |
+| M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
 | Candidate frontend and flows | Not implemented | 0% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
@@ -47,23 +47,29 @@ The default branch currently retains legacy static website files from the reposi
 The M2 baseline is being validated on the isolated branch using a disposable Supabase stack. The workflow applies the migrations, creates the private resumes bucket, verifies schema/RLS/storage smoke checks, creates local authentication fixtures and runs the SQL authorization suite.
 
 - [Successful migration and smoke run #10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584): both migrations applied; six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies passed.
-- [Authorization run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816): migrations, smoke checks and four GoTrue fixtures passed. SQL assertions T1–T30 and T30b-i passed. T30b-ii stopped because its test fixture attempted to update immutable `created_at`; the production trigger correctly rejected that update. The fixture has now been corrected to insert the past timestamps initially. [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) is validating that correction and the remaining suite; no new test result is claimed until it completes.
+- **M2 sign-off: passed in local CI.** [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) completed successfully. Both migrations applied; the private resume bucket and smoke checks passed; all four isolated GoTrue fixtures were created; every required authorization/Storage assertion passed, including T7 positive and negative, T30b-ii admin approval and anonymous expired-job invisibility, T33 SQLSTATE 22004, and T34/T35 denial checks. T12 is covered by the migration/smoke validation. The run retained the M2 authorization log artifact. No hosted Supabase project or production credentials were used.
 
-A successful smoke check is not a complete M2 security sign-off. **M3 remains blocked until the complete required authorization and Storage suite passes and its log is reviewed.**
+The earlier [run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) failed at the test-fixture setup for T30b-ii because it attempted to modify immutable created_at. The fixture was corrected to insert past timestamps at creation; the production trigger was not weakened.
+
+**M3 is now unlocked for isolated frontend development.** The frozen migration branch remains unchanged.
+- [Successful migration and smoke run #10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584) remains the original baseline smoke evidence.
+
+A green local CI run is a sign-off for the tested migration and authorization contract. It is not a production deployment or a hosted Supabase certification.
 
 ## Branch strategy
 
 - `main` — repository landing page and project overview; legacy website files remain until separately reviewed.
 - `archive/macsur-pharmaa-2026-12-03` — preserved snapshot of the previous repository state.
 - `m2/frozen-v3.3-migrations` — frozen migration baseline; do not modify during harness debugging.
-- `m2/local-ci-validation` — active M2 CI and test-harness work.
+- `m2/local-ci-validation` — completed M2 CI and test-harness baseline.
+- `m3/frontend-foundation` — active frontend foundation and CI work.
 
 ## Immediate next steps
 
-1. Correct T30b-ii by inserting the expired job with explicit, chronologically valid past timestamps; preserve the production trigger.
-2. Run the complete M2 suite, resolve failures without weakening assertions and retain the test artifact.
-3. Confirm every mandatory test passes and review the full test report.
-4. Only after M2 sign-off, start M3 frontend foundations and implement candidate, employer and admin journeys.
+1. Build the responsive React/TypeScript frontend foundation on `m3/frontend-foundation`.
+2. Add CI typechecking, unit tests and production build validation.
+3. Integrate Supabase Auth using only approved public client configuration; never expose a service-role key.
+4. Implement candidate, employer and admin workflows against the M2 schema.
 5. Add end-to-end, mobile, accessibility, privacy, retention and backup/export validation.
 6. Confirm brand/domain and approved free hosting before a Puducherry pilot.
 
