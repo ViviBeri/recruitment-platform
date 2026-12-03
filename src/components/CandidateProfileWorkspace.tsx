@@ -3,6 +3,7 @@ import { readCandidateProfile, updateCandidateProfile, type CandidateProfile } f
 import { supabase } from "../lib/supabase";
 import { signOutCandidate } from "../lib/auth";
 import { useAuth } from "../lib/AuthProvider";
+import ResumeUpload from "./ResumeUpload";
 
 export default function CandidateProfileWorkspace() {
   const { session, profileCache, cacheProfile } = useAuth();
@@ -77,6 +78,7 @@ export default function CandidateProfileWorkspace() {
         <div className="profile-actions"><a href="#/">Back to jobs</a><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></div>
         {message && <p className="profile-success" role="status">{message}</p>}
       </form>
+      <ResumeUpload />
     </main>
   );
 }
