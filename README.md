@@ -53,7 +53,7 @@ The current repository contains legacy static website material from the reposito
 
 ## Current implementation status
 
-**Overall estimated completion: 18%**
+**Overall estimated completion: 22%**
 
 This is a milestone-weighted estimate against the intended MVP scope, not a count of files or lines of code. The estimate is deliberately conservative because the end-user product, workflows and production deployment are not built.
 
@@ -62,7 +62,7 @@ This is a milestone-weighted estimate against the intended MVP scope, not a coun
 | Product scope and MVP requirements | Defined | 100% |
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations | Applied successfully in disposable local Supabase | 90% |
-| M2 authorization and Storage contract | Harness committed; execution still blocked by fixture environment handoff | 35% |
+| M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
 | Candidate frontend and flows | Not implemented | 0% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
@@ -83,9 +83,11 @@ The frozen baseline currently consists of:
 
 **Verified:** GitHub Actions run [#10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584) successfully applied both migrations and passed the smoke checks: six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies.
 
-**Not yet verified:** the complete M2 authorization suite. Run [#17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) successfully created all four local GoTrue fixtures and passed migrations, bucket creation and smoke checks. The SQL suite then passed T1–T30 and T30b-i before stopping at T30b-ii. Its fixture attempted to update `created_at`, which the `guard_job_update` trigger correctly rejects as an immutable identity field. This is a test-fixture defect, not evidence of an authorization-policy failure. The test fixture correction is now committed in [569ecdd](https://github.com/ViviBeri/recruitment-platform/commit/569ecddfa35c65964f4c231ab9bcceabe991ae37): the expired job is inserted with both timestamps already set, preserving the production trigger. [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) is validating the corrected fixture and remaining suite.
+**M2 sign-off: passed in local CI.** [Run #20](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030054932) completed successfully. Both migrations applied; the private resume bucket and smoke checks passed; all four isolated GoTrue fixtures were created; every required authorization/Storage assertion passed, including T7 positive and negative, T30b-ii admin approval and anonymous expired-job invisibility, T33 SQLSTATE 22004, and T34/T35 denial checks. T12 is covered by the migration/smoke validation. The run retained the M2 authorization log artifact. No hosted Supabase project or production credentials were used.
 
-Run [#16](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028443366) was an earlier setup failure caused by quoted environment values being copied literally. That handoff was corrected and verified by run #17. Tests after T30b-ii have not yet executed; no full M2 sign-off is claimed.
+The earlier [run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) failed at the test-fixture setup for T30b-ii because it attempted to modify immutable created_at. The fixture was corrected to insert past timestamps at creation; the production trigger was not weakened.
+
+**M3 is now unlocked for isolated frontend development.** The frozen migration branch remains unchanged.
 
 ### M2 exit criteria
 
@@ -98,7 +100,7 @@ M2 remains open until all of the following are true:
 5. Every required assertion passes, including the mandatory employer-revocation visibility, expiry chronology/expired-job visibility and null-status SQLSTATE checks.
 6. The test log is retained as a GitHub Actions artifact and reviewed.
 
-**M3 is blocked until the complete M2 suite passes.** A green migration smoke test alone is not an M2 sign-off.
+**M3 is now unlocked after the complete M2 suite passed in run #20.** A green migration smoke test alone is not an M2 sign-off.
 
 ## Repository branches
 
