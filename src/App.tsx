@@ -19,10 +19,6 @@ function App() {
     return () => window.removeEventListener("hashchange", updateRoute);
   }, []);
 
-  if (route.startsWith("#/account/profile")) {
-    return <ProtectedRoute><CandidateProfileWorkspace /></ProtectedRoute>;
-  }
-
   const visibleJobs = useMemo(
     () => filterJobs(sampleJobs, {
       query,
@@ -31,6 +27,10 @@ function App() {
     }),
     [query, location, category],
   );
+
+  if (route.startsWith("#/account/profile")) {
+    return <ProtectedRoute><CandidateProfileWorkspace /></ProtectedRoute>;
+  }
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
