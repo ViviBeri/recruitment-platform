@@ -19,6 +19,12 @@ function App() {
     return () => window.removeEventListener("hashchange", updateRoute);
   }, []);
 
+  useEffect(() => {
+    if (route.startsWith("#/sign-in")) {
+      document.getElementById("candidate-access")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [route]);
+
   const visibleJobs = useMemo(
     () => filterJobs(sampleJobs, {
       query,
