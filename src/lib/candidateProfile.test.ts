@@ -10,26 +10,30 @@ function fakeClient(result: unknown) {
   const select = vi.fn(() => ({ eq, single }));
   const update = vi.fn(() => ({ eq }));
   const from = vi.fn(() => ({ select, update }));
-  return { from, select, eq, update, single, maybeSingle } as unknown as SupabaseClient<Database>;
+  return {
+    client: { from, select, eq, update, single, maybeSingle } as unknown as SupabaseClient<Database>,
+    spies: { from, select, eq, update },
+  };
 }
 
 describe("candidate profile data access", () => {
-  it("reads only the authenticated profile projection through the profiles table", async () => {
-    const client = fakeClient({ data: { id: "a", full_name: "Candidate A", phone: null }, error: null });
+  it("reads the candidate profile projection through the profiles table", async () => {
+    const { client, spies } = fakeClient({ data: { id: "a", full_name: "Candidate A", phone: null }, error: null });
     await readCandidateProfile(client, "a");
-    expect(client.from).toHaveBeenCalledWith("profiles");
-    expect(client.select).toHaveBeenCalledWith("id, full_name, phone");
-    expect(client.eq).toHaveBeenCalledWith("id", "a");
+    expect(spies.from).toHaveBeenCalledWith("profiles");
+    expect(spies.select).toHaveBeenCalledWith("id, full_name, phone");
+    expect(spies.eq).toHaveBeenCalledWith("id", "a");
   });
 
-  it("writes only profile fields and lets database RLS decide authorization", async () => {
-    const client = fakeClient({ data: { id: "a", full_name: "Candidate A", phone: null }, error: null });
-    await updateCandidateProfile(client, { full_name: " Candidate A ", phone: " " });
-    expect(client.update).toHaveBeenCalledWith({ full_name: "Candidate A", phone: null });
+  it("writes only profile fields and constrains the row while RLS remains authoritative", async () => {
+    const { client, spies } = fakeClient({ data: { id: "a", full_name: "Candidate A", phone: null }, error: null });
+    await updateCandidateProfile(client, { id: "a", full_name: " Candidate A ", phone: " " });
+    expect(spies.update).toHaveBeenCalledWith({ full_name: "Candidate A", phone: null });
+    expect(spies.eq).toHaveBeenCalledWith("id", "a");
   });
 
   it("returns a generic failure when the database denies the operation", async () => {
-    const client = fakeClient({ data: null, error: new Error("row-level security policy") });
-    await expect(updateCandidateProfile(client, { full_name: "Candidate A", phone: null })).rejects.toThrow("Unable to save your profile.");
+    const { client } = fakeClient({ data: null, error: new Error("row-level security policy") });
+    await expect(updateCandidateProfile(client, { id: "a", full_name: "Candidate A", phone: null })).rejects.toThrow("Unable to save your profile.");
   });
 });
