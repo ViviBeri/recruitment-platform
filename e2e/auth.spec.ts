@@ -35,12 +35,12 @@ test("registration rejects passwords shorter than 12 characters before network a
   });
 
   await page.goto("/#candidate-access");
-  await page.locator(".auth-form button[type=submit]").click();
+  await page.getByRole("group", { name: "Account access mode" }).getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Full name *").fill("Candidate Test");
   await page.getByLabel("Email address *").fill("candidate@example.test");
   await page.locator(".auth-form input[type=password]").nth(0).fill("short-pass");
   await page.locator(".auth-form input[type=password]").nth(1).fill("short-pass");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.locator(".auth-form button[type=submit]").click();
 
   await expect(page.getByText("Use at least 12 characters for this preview.")).toBeVisible();
   expect(authRequests).toBe(0);
