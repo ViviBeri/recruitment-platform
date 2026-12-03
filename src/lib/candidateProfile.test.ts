@@ -6,9 +6,9 @@ import { readCandidateProfile, updateCandidateProfile } from "./candidateProfile
 function fakeClient(result: unknown) {
   const single = vi.fn().mockResolvedValue(result);
   const maybeSingle = vi.fn().mockResolvedValue(result);
-  const eq = vi.fn(() => ({ maybeSingle, single }));
+  const eq = vi.fn(() => ({ maybeSingle, single, select }));
   const select = vi.fn(() => ({ eq, single }));
-  const update = vi.fn(() => ({ select }));
+  const update = vi.fn(() => ({ eq }));
   const from = vi.fn(() => ({ select, update }));
   return { from, select, eq, update, single, maybeSingle } as unknown as SupabaseClient<Database>;
 }
