@@ -1,0 +1,66 @@
+name: M2 Local Supabase Validation
+
+on:
+  push:
+    branches:
+      - m2/local-ci-validation
+    paths:
+      - "supabase/**"
+      - ".github/workflows/m2-local-supabase.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m2-local-supabase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-frozen-migrations:
+    name: Apply migrations to disposable Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+
+      - name: Start isolated Supabase stack
+        run: supabase start -x studio,edge-runtime,logflare,vector,postgres-meta,realtime,imgproxy,mailpit,supavisor
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Load local connection settings
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          cat "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
+
+      - name: Apply frozen v3.3 schema
+        run: |
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/001_init.sql
+
+      - name: Create private resumes bucket
+        run: |
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/tests/ci-create-resumes-bucket.sql
+
+      - name: Apply frozen storage policies
+        run: |
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/002_storage.sql
+
+      - name: Verify schema, RLS, bucket and storage policies
+        run: |
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/tests/ci-smoke.sql
+
+      - name: Stop isolated Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
