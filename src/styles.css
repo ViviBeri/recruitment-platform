@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
-  font-family: "DM Sans", Arial, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   color: #183b37;
   background: #f7f8f4;
   font-synthesis: none;
@@ -26,7 +24,7 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .site-shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
 .site-header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 28px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
-.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: var(--green); font: 800 14px Manrope, sans-serif; letter-spacing: -.05em; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: var(--green); font: 800 14px "Segoe UI", Arial, sans-serif; letter-spacing: -.05em; }
 .brand strong, .brand small { display: block; }
 .brand strong { font: 800 14px Manrope, sans-serif; letter-spacing: -.02em; }
 .brand small { margin-top: 3px; color: var(--muted); font-size: 10px; }
