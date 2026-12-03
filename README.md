@@ -27,7 +27,7 @@ The default branch currently retains legacy static website files from the reposi
 
 ## Current implementation status
 
-**Overall estimated completion: 22%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
+**Overall estimated completion: 24%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
 
 | Workstream | Status | Estimate |
 |---|---|---:|
