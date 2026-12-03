@@ -630,7 +630,8 @@ select set_config('request.jwt.claim.sub', :'emp', true);
 do $$ begin
   insert into public.audit_logs (action, entity_type) values ('x','y');
   raise notice 'T35 FAIL (no error)';
-exception when others then raise notice 'T35 PASS: %', sqlstate;
+exception when insufficient_privilege then raise notice 'T35 PASS (denied 42501): %', sqlerrm;
+when others then raise notice 'T35 FAIL: % %', sqlstate, sqlerrm;
 end $$;
 rollback;
 
