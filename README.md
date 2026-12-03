@@ -83,9 +83,9 @@ The frozen baseline currently consists of:
 
 **Verified:** GitHub Actions run [#10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584) successfully applied both migrations and passed the smoke checks: six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies.
 
-**Not yet verified:** the complete M2 authorization suite. Run [#16](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028443366) completed the migration, bucket and smoke steps, but failed before the SQL authorization assertions ran. The cause was an environment-file handoff: quoted values from `supabase status -o env` were copied literally into GitHub Actions environment variables, so the GoTrue fixture step received an invalid API URL and the SQL suite received empty user UUIDs. The workflow now normalizes those exported values before adding them to `GITHUB_ENV`; the corrected run still needs to complete.
+**Not yet verified:** the complete M2 authorization suite. Run [#17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816) successfully created all four local GoTrue fixtures and passed migrations, bucket creation and smoke checks. The SQL suite then passed T1–T30 and T30b-i before stopping at T30b-ii. Its fixture attempted to update `created_at`, which the `guard_job_update` trigger correctly rejects as an immutable identity field. This is a test-fixture defect, not evidence of an authorization-policy failure. The next correction inserts the expired job with both timestamps already set, preserving the production trigger.
 
-A CI setup failure is not an authorization-policy failure. No pass/fail result is claimed for the individual M2 test cases until the suite actually runs.
+Run [#16](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028443366) was an earlier setup failure caused by quoted environment values being copied literally. That handoff was corrected and verified by run #17. Tests after T30b-ii have not yet executed; no full M2 sign-off is claimed.
 
 ### M2 exit criteria
 
@@ -112,12 +112,13 @@ No hosted Supabase project or production credentials are used by the local CI va
 ## Pending work
 
 ### Immediate — finish M2
-1. Verify the corrected environment export in the next Actions run.
-2. Confirm GoTrue creates all four users and their profile rows.
-3. Execute the full authorization suite and capture the exact test ID, active role, SQLSTATE and error text for every failure.
+1. Correct T30b-ii to insert the expired job with explicit past `created_at` and `expires_at` values; do not weaken `guard_job_update`.
+2. Re-run the workflow and confirm all four local GoTrue fixtures are created.
+3. Execute every remaining assertion and capture exact test ID, role, SQLSTATE and error text for each failure.
 4. Fix harness defects separately from genuine RLS, trigger, RPC or Storage policy defects.
 5. Re-run until every mandatory case and the complete suite pass.
-6. Review the test suite against the frozen acceptance checklist; do not silently weaken assertions to make CI green.
+6. Review the full test artifact against the frozen acceptance checklist; do not weaken assertions to make CI green.
+7. Export only the required local API URL and service-role key to later workflow steps, and mask both values in Actions logs.
 
 ### After M2 — build the MVP
 1. Implement candidate registration, profile, resume upload, job search, saved jobs, applications and account deletion.
