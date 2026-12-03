@@ -48,7 +48,7 @@ jobs:
         run: npm test
 
       - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Run browser authentication tests
         env:
