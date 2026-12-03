@@ -42,7 +42,7 @@ jobs:
       - name: Load local connection settings
         run: |
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
-          cat "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
+          sed -E 's/^([A-Z0-9_]+)="(.*)"$/\1=\2/' "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
 
       - name: Create private resumes bucket after migrations
         env:
