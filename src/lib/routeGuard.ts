@@ -3,7 +3,7 @@ export type ProtectedRouteDecision =
   | { kind: "redirect"; hash: string };
 
 export function safeReturnPath(value: string | null | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\\\")) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return "/account/profile";
   }
   try {
