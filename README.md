@@ -53,7 +53,7 @@ The current repository contains legacy static website material from the reposito
 
 ## Current implementation status
 
-<badge>Overall estimated completion: 18%</badge>
+**Overall estimated completion: 18%**
 
 This is a milestone-weighted estimate against the intended MVP scope, not a count of files or lines of code. The estimate is deliberately conservative because the end-user product, workflows and production deployment are not built.
 
