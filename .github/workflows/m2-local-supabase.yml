@@ -39,11 +39,29 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
-      - name: Load local connection settings
+      - name: Load masked local connection settings
+        shell: bash
         run: |
+          set -euo pipefail
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
-          sed -E 's/^([A-Z0-9_]+)="(.*)"$/\1=\2/' "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
 
+          while IFS= read -r line; do
+            case "$line" in
+              API_URL=*|SERVICE_ROLE_KEY=*)
+                name="${line%%=*}"
+                value="${line#*=}"
+                value="${value%\"}"
+                value="${value#\"}"
+                echo "::add-mask::$value"
+                printf '%s=%s\\n' "$name" "$value" >> "$GITHUB_ENV"
+                ;;
+            esac
+          done < "$RUNNER_TEMP/supabase.env"
+
+          if ! grep -q '^API_URL=' "$GITHUB_ENV" || ! grep -q '^SERVICE_ROLE_KEY=' "$GITHUB_ENV"; then
+            echo "::error::Required local Supabase connection settings were not exported"
+            exit 1
+          fi
       - name: Create private resumes bucket after migrations
         env:
           PGPASSWORD: postgres
