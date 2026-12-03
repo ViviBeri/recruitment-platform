@@ -18,8 +18,8 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. This br
 |---|---|---:|
 | Product scope and MVP requirements | Defined | 100% |
 | M2 schema and authorization contract | Passed local CI | 100% |
-| React/TypeScript application shell | Implemented; CI validation pending | 60% |
-| Responsive public job discovery preview | Implemented with clearly labelled sample data | 60% |
+| React/TypeScript application shell | Implemented; frontend CI run #2 passed | 60% |
+| Responsive public job discovery preview | Implemented; five filter tests passed in CI | 60% |
 | Supabase Auth and data integration | Not started | 0% |
 | Candidate account and application flows | Not started | 0% |
 | Employer onboarding and job management | Not started | 0% |
