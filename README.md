@@ -1,65 +1,85 @@
-# Macsur Pharmaa — Corporate Website Demo
+# Recruitment Platform
 
-A premium, mobile-first corporate website concept for **Macsur Pharmaa (India) Private Limited**, built with semantic HTML, CSS and vanilla JavaScript.
+A zero-budget, mobile-first recruitment platform planned for the Puducherry launch market. The product will connect candidates with verified employers and provide administrator-controlled employer verification, job approval, moderation and auditability.
 
-## Preview
+> **Development status: M2 database/security validation in progress.** This is not yet a production recruitment portal. Candidate, employer and administrator interfaces are not implemented.
 
-Expected GitHub Pages address:
+## Product scope
 
-https://viviberi.github.io/macsur-pharmaa/
+- **Candidates:** registration, profiles, education, skills, experience, private resume upload, job search, saved jobs, applications, application tracking and account/data deletion.
+- **Employers:** registration, company profiles, job submission and management, applicant review and permitted application workflow updates.
+- **Administrator:** employer verification, job moderation, candidate/employer management, expiry handling, suspensions and audit review.
+- **Launch:** Puducherry first; candidate registration and applications free; basic employer listings free initially; paid featured listings deferred beyond MVP.
 
-The repository's Pages site has to be enabled once before the deployment workflow can publish the website. See **Enable GitHub Pages** below.
+## Technology direction
 
-## Design direction
+| Area | Planned implementation |
+|---|---|
+| Frontend | React, TypeScript, Vite and Tailwind CSS |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Resume storage | Private Supabase Storage bucket |
+| CI | GitHub Actions on GitHub Free |
+| Web delivery | Approved free static hosting |
+| Mobile | Responsive PWA first; Android packaging later if justified |
 
-The site uses a restrained pharmaceutical/biotech corporate visual system:
+The default branch currently retains legacy static website files from the repository's previous identity. Those files are not the recruitment platform UI and must not be treated as delivered product functionality.
 
-- Clinical white, soft mineral green, deep blue and teal
-- Editorial split hero rather than a large empty dark banner
-- Clear company, capabilities, quality, evidence and contact sections
-- Responsive layouts designed for mobile first
-- Keyboard skip link, descriptive image alternatives and reduced-motion awareness
-- No fabricated certifications, capacity figures, export claims or current regulatory approvals
+## Current implementation status
 
-## Technology
+**Overall estimated completion: 18%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
 
-- Static HTML, CSS and vanilla JavaScript — no framework or build dependency
-- GitHub Actions quality checks on pushes and pull requests
-- GitHub Pages deployment workflow
-- SVG favicon, robots.txt and XML sitemap
-- No third-party form service or server-side storage
+| Workstream | Status | Estimate |
+|---|---|---:|
+| Product scope and MVP requirements | Defined | 100% |
+| Architecture and database/security design | Baseline defined | 70% |
+| M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
+| M2 authorization and Storage contract | Test harness executing; one fixture defect being corrected | 35% |
+| Candidate frontend and flows | Not implemented | 0% |
+| Employer frontend and flows | Not implemented | 0% |
+| Admin dashboard and moderation flows | Not implemented | 0% |
+| Frontend-to-Supabase integration | Not implemented | 0% |
+| End-to-end, accessibility and mobile testing | Not implemented | 0% |
+| Production hosting and launch readiness | Not implemented | 0% |
 
-## Enable GitHub Pages (one-time repository setting)
+## M2 validation evidence
 
-The deployment workflow currently cannot publish because the repository does not yet have a Pages site configured. This is a one-time GitHub repository setting that requires an owner/admin action:
+The M2 baseline is being validated on the isolated branch using a disposable Supabase stack. The workflow applies the migrations, creates the private resumes bucket, verifies schema/RLS/storage smoke checks, creates local authentication fixtures and runs the SQL authorization suite.
 
-1. Open [Settings → Pages](https://github.com/ViviBeri/macsur-pharmaa/settings/pages).
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Save if GitHub displays a Save button.
-4. Open the [Actions tab](https://github.com/ViviBeri/macsur-pharmaa/actions). The next push or manual workflow run will deploy the site.
+- [Successful migration and smoke run #10](https://github.com/ViviBeri/recruitment-platform/actions/runs/47027194584): both migrations applied; six expected public tables, RLS, expiry constraint, admin RPC, private bucket and three Storage policies passed.
+- [Authorization run #17](https://github.com/ViviBeri/recruitment-platform/actions/runs/47028863816): migrations, smoke checks and four GoTrue fixtures passed. SQL assertions T1–T30 and T30b-i passed. T30b-ii stopped because its test fixture attempted to update immutable `created_at`; the production trigger correctly rejected that update. The fixture is being corrected to insert the past timestamps initially. Tests after T30b-ii have not yet executed.
 
-The standard workflow token can deploy after Pages is enabled; it cannot create the Pages site itself.
+A successful smoke check is not a complete M2 security sign-off. **M3 remains blocked until the complete required authorization and Storage suite passes and its log is reviewed.**
 
-## Automated checks and deployment
+## Branch strategy
 
-Workflow: `.github/workflows/deploy-pages.yml`
+- `main` — repository landing page and project overview; legacy website files remain until separately reviewed.
+- `archive/macsur-pharmaa-2026-12-03` — preserved snapshot of the previous repository state.
+- `m2/frozen-v3.3-migrations` — frozen migration baseline; do not modify during harness debugging.
+- `m2/local-ci-validation` — active M2 CI and test-harness work.
 
-- `quality-check` runs on pushes and pull requests.
-- `scripts/validate-site.mjs` checks core document metadata, the single H1, unique IDs, internal anchor targets, image alt attributes, safe external links and required support files.
-- Deployment runs after quality checks on pushes to `main` and manual workflow dispatch.
-- Only the production website files are uploaded to Pages; repository documentation and design notes are not published.
+## Immediate next steps
 
-## Before presenting to Macsur Pharmaa
+1. Correct T30b-ii by inserting the expired job with explicit, chronologically valid past timestamps; preserve the production trigger.
+2. Run the complete M2 suite, resolve failures without weakening assertions and retain the test artifact.
+3. Confirm every mandatory test passes and review the full test report.
+4. Only after M2 sign-off, start M3 frontend foundations and implement candidate, employer and admin journeys.
+5. Add end-to-end, mobile, accessibility, privacy, retention and backup/export validation.
+6. Confirm brand/domain and approved free hosting before a Puducherry pilot.
 
-This is a demonstration concept, not a company-approved production website. Please review [CLIENT-APPROVAL-CHECKLIST.md](CLIENT-APPROVAL-CHECKLIST.md) with the company. In particular, obtain approved facility photographs and verify every company, product, manufacturing, quality and regulatory statement.
+## Development and security rules
 
-### Important content safeguards
+- Keep the frozen migration branch unchanged.
+- Do not start M3 until M2 has a fully green, reviewed test report.
+- Distinguish CI setup and test-fixture failures from actual authorization-policy failures.
+- Never expose service-role credentials, JWT signing secrets or real candidate data in commits, logs or screenshots.
+- Keep resumes private; never use a public bucket for candidate documents.
+- Prefer GitHub Actions and the repository's built-in token for repository automation.
+- No hosted Supabase project, production credentials or paid services are part of the current validation work.
 
-- Historical public-record references are not proof of current licences, certifications, active manufacturing, approved products or present-day availability.
-- The tablets, capsules and powders sections are explicitly qualified as historical dosage-form references and must be confirmed by the company.
-- Address, email, CIN and legal company details must be checked against current company records before launch.
-- The enquiry form opens the visitor's email application using `mailto:`; it does not transmit to a server or store submissions. A production lead form needs an approved, privacy-compliant submission service.
+## Project links
 
-## 21st.dev CLI
-
-21st.dev is optional. This website is intentionally framework-free, so components should only be introduced where they provide a measurable design or usability benefit. To use the CLI locally, run `npm i -g @21st-dev/cli` and `21st login`, then search with `21st search "pharma manufacturing website"`. The manual CI workflow `.github/workflows/21st-catalog.yml` runs the documented `21st search` command with `--api-key` from the repository secret `API_KEY_21ST`. Search is free; free accounts currently have two component-code retrievals per day. Never commit API keys.
+- [Active M2 validation branch](https://github.com/ViviBeri/recruitment-platform/tree/m2/local-ci-validation)
+- [M2 SQL test suite](https://github.com/ViviBeri/recruitment-platform/blob/m2/local-ci-validation/supabase/tests/m2_test_suite.sql)
+- [M2 validation workflow](https://github.com/ViviBeri/recruitment-platform/blob/m2/local-ci-validation/.github/workflows/m2-local-supabase.yml)
+- [GitHub Actions](https://github.com/ViviBeri/recruitment-platform/actions)
