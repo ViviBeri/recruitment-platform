@@ -57,6 +57,7 @@ function CandidateAuthPreview() {
           setMessage("Your email is verified. Your account is ready.");
           setOtp("");
           window.location.hash = "/account/profile";
+        }
       } finally {
         setPending(false);
       }
@@ -146,7 +147,7 @@ function CandidateAuthPreview() {
                 {step === "credentials" && <label><span>Password *</span><input type="password" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={draft.password} onChange={(event) => updateField("password", event.target.value)} aria-invalid={Boolean(errors.password)} />{errors.password && <small className="field-error">{errors.password}</small>}{mode === "sign-up" && <small className="auth-help">At least 12 characters.</small>}</label>}
                 {step === "credentials" && mode === "sign-up" && <label><span>Confirm password *</span><input type="password" autoComplete="new-password" value={draft.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} aria-invalid={Boolean(errors.confirmPassword)} />{errors.confirmPassword && <small className="field-error">{errors.confirmPassword}</small>}</label>}
                 {step !== "credentials" && <label><span>Six-digit verification code *</span><input className="otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} aria-invalid={Boolean(errors.otp)} />{errors.otp && <small className="field-error">{errors.otp}</small>}</label>}
-                <button className="auth-submit" type="submit" disabled={pending}>{pending ? "Please wait…" : step === "credentials" ? (mode === "sign-in" ? "Sign in" : "Send email code") : step === "email-otp" ? "Verify email and continue"}</button>
+                <button className="auth-submit" type="submit" disabled={pending}>{pending ? "Please wait…" : step === "credentials" ? (mode === "sign-in" ? "Sign in" : "Send email code") : "Verify email and continue"}</button>
               </form>
               {step !== "credentials" && <button className="auth-back" type="button" onClick={() => { setStep("credentials"); setOtp(""); setMessage(""); }}>← Back</button>}
             </>
