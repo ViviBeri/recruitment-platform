@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { readCandidateProfile, updateCandidateProfile, type CandidateProfile } from "../lib/candidateProfile";
 import { supabase } from "../lib/supabase";
+import { signOutCandidate } from "../lib/auth";
 import { useAuth } from "../lib/AuthProvider";
 
 export default function CandidateProfileWorkspace() {
@@ -8,6 +9,7 @@ export default function CandidateProfileWorkspace() {
   const [profile, setProfile] = useState<CandidateProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -34,6 +36,13 @@ export default function CandidateProfileWorkspace() {
     return () => { active = false; };
   }, [session?.user.id, profileCache, cacheProfile]);
 
+  async function handleSignOut() {
+    if (!supabase) return;
+    setSigningOut(true);
+    await signOutCandidate(supabase.auth);
+    setSigningOut(false);
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !profile) return;
@@ -57,7 +66,7 @@ export default function CandidateProfileWorkspace() {
   return (
     <main className="site-shell profile-section">
       <p className="eyebrow">PRIVATE CANDIDATE WORKSPACE</p>
-      <h1>My profile</h1>
+      <div className="profile-heading"><h1>My profile</h1><button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button></div>
       <p className="profile-intro">Your profile is loaded and saved through Supabase. Database row-level security remains authoritative.</p>
       <form className="profile-form" onSubmit={save}>
         <div className="profile-fields">
