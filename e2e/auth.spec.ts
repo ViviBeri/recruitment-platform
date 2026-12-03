@@ -103,5 +103,5 @@ test("authenticated candidate can open the RLS-backed profile and sign out", asy
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/#\/sign-in\?next=/);
-  await expect(page.getByRole("heading", { name: "Candidate account access" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your next opportunity starts here" })).toBeVisible();
 });
