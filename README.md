@@ -59,9 +59,9 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 ## Tests and CI
 
-- [Frontend CI run #61](https://github.com/ViviBeri/recruitment-platform/actions/runs/47084933286) passed TypeScript checks, unit tests, Playwright browser tests and the Vite production build before the dual-OTP UI changes. A fresh CI run is required for the current branch state.
+- [Frontend CI run #75](https://github.com/ViviBeri/recruitment-platform/actions/runs/47133284760) passed TypeScript checks, unit tests, Playwright browser authentication tests and the Vite production build on the current `m4/dual-otp` branch.
 - [M4 local Supabase validation run #22](https://github.com/ViviBeri/recruitment-platform/actions/runs/47069258994) passed the complete M2 authorization suite plus M4 cross-candidate read/update isolation assertions.
-- The frontend suite contains 31 unit tests across 8 files and 4 Playwright Chromium browser tests (last verified before the resume upload addition). Browser tests use mocked Supabase endpoints; they do not prove hosted Auth or production RLS behavior.
+- The latest frontend CI run completed successfully. Browser tests use mocked Supabase endpoints; they do not prove hosted Auth or production RLS behavior.
 - Local database tests do not prove hosted project configuration or live email delivery.
 
 ## Security boundaries
@@ -79,4 +79,5 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 - `m2/frozen-v3.3-migrations` — frozen database baseline.
 - `m2/local-ci-validation` — M2 local validation and authorization suite.
 - `m3/frontend-foundation` — frontend foundation.
-- `m4/real-auth` — active M4 authentication and protected profile implementation.
+- `m4/real-auth` — earlier M4 authentication and protected profile baseline.
+- `m4/dual-otp` — current M4 email-only OTP registration and authentication updates.
