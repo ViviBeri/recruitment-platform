@@ -31,7 +31,7 @@ jobs:
         with:
           version: 2.84.2
 
-      - name: Start isolated Supabase stack
+      - name: Start isolated Supabase stack and apply migrations
         run: supabase start -x studio,edge-runtime,logflare,vector,postgres-meta,realtime,imgproxy,mailpit,supavisor
 
       - name: Install PostgreSQL client
@@ -44,17 +44,9 @@ jobs:
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
           cat "$RUNNER_TEMP/supabase.env" >> "$GITHUB_ENV"
 
-      - name: Apply frozen v3.3 schema
-        run: |
-          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/001_init.sql
-
-      - name: Create private resumes bucket
+      - name: Create private resumes bucket after migrations
         run: |
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/tests/ci-create-resumes-bucket.sql
-
-      - name: Apply frozen storage policies
-        run: |
-          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/002_storage.sql
 
       - name: Verify schema, RLS, bucket and storage policies
         run: |
