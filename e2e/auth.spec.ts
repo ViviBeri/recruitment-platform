@@ -8,7 +8,7 @@ test("anonymous candidate is redirected from the protected profile to sign-in", 
 });
 
 test("invalid credentials show a generic message without exposing the provider error", async ({ page }) => {
-  await page.route(/\\/auth\\/v1\\/token\\?grant_type=password/, async (route) => {
+  await page.route(/\/auth\/v1\/token\?grant_type=password/, async (route) => {
     await route.fulfill({
       status: 400,
       contentType: "application/json",
@@ -57,7 +57,7 @@ test("authenticated candidate can open the RLS-backed profile and sign out", asy
   })).toString("base64url");
   const accessToken = `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.${payload}.signature`;
 
-  await page.route(/\\/auth\\/v1\\/token\\?grant_type=password/, async (route) => {
+  await page.route(/\/auth\/v1\/token\?grant_type=password/, async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
