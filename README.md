@@ -12,15 +12,16 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. This br
 
 ## M3 status
 
-**Overall estimated project completion: 22%.**
+**Overall estimated project completion: 24%.**
 
 | Workstream | Status | Estimate |
 |---|---|---:|
 | Product scope and MVP requirements | Defined | 100% |
 | M2 schema and authorization contract | Passed local CI | 100% |
-| React/TypeScript application shell | Implemented; frontend CI run #2 passed | 60% |
-| Responsive public job discovery preview | Implemented; five filter tests passed in CI | 60% |
-| Supabase Auth and data integration | Not started | 0% |
+| React/TypeScript application shell | Implemented; frontend CI run #9 passed | 75% |
+| Responsive public job discovery preview | Implemented; 8 total unit tests pass in CI | 75% |
+| Typed M2 database schema and guarded Supabase client | Implemented; CI run #9 passed | 100% |
+| Supabase Auth and live data integration | Not started; no hosted project configured | 0% |
 | Candidate account and application flows | Not started | 0% |
 | Employer onboarding and job management | Not started | 0% |
 | Admin moderation dashboard | Not started | 0% |
@@ -40,7 +41,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. This br
 
 ## CI
 
-The `Frontend CI` workflow runs dependency installation, TypeScript checks, unit tests and a production build. A green workflow is required before this foundation is accepted.
+The `Frontend CI` workflow passed in [run #9](https://github.com/ViviBeri/recruitment-platform/actions/runs/47030896110): TypeScript checks passed, 8 unit tests passed across 2 files, and the Vite production build completed.
 
 ## Next milestones
 
