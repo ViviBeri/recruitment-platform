@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 import { GENERIC_AUTH_ERROR, signInCandidate, signOutCandidate, signUpCandidate } from "./auth";
 
 function fakeAuth(overrides: Record<string, unknown> = {}) {
@@ -7,7 +9,7 @@ function fakeAuth(overrides: Record<string, unknown> = {}) {
     signInWithPassword: vi.fn().mockResolvedValue({ data: { user: { id: "candidate-a" } }, error: null }),
     signOut: vi.fn().mockResolvedValue({ error: null }),
     ...overrides,
-  } as never;
+  } as unknown as SupabaseClient<Database>["auth"];
 }
 
 describe("candidate authentication service", () => {
