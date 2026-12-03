@@ -47,7 +47,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 - Frontend CI runs TypeScript checks, Vitest and the Vite production build.
 - M4 local Supabase CI starts a disposable stack, applies the unchanged M2 migrations, runs the complete M2 authorization suite, then runs M4 cross-candidate read/update isolation assertions.
-- The frontend suite contains the original 16 M3 tests plus 14 M4 unit tests (30 total), subject to the latest CI result.
+- The frontend suite contains the original 16 M3 tests plus 15 M4 unit tests (31 total), subject to the latest CI result.
 - Local database tests do not prove hosted project configuration or live email delivery.
 
 ## Security boundaries
