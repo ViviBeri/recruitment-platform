@@ -1,6 +1,7 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { filterJobs, sampleJobs } from "./domain/jobs";
-import CandidateProfilePreview from "./components/CandidateProfilePreview";
+import CandidateProfileWorkspace from "./components/CandidateProfileWorkspace";
+import ProtectedRoute from "./components/ProtectedRoute";
 import CandidateAuthPreview from "./components/CandidateAuthPreview";
 
 const categories = ["All categories", "Customer Support", "Accounts", "Administration"];
@@ -10,6 +11,17 @@ function App() {
   const [location, setLocation] = useState("Puducherry");
   const [category, setCategory] = useState("All categories");
   const [submitted, setSubmitted] = useState(false);
+  const [route, setRoute] = useState(window.location.hash);
+
+  useEffect(() => {
+    const updateRoute = () => setRoute(window.location.hash);
+    window.addEventListener("hashchange", updateRoute);
+    return () => window.removeEventListener("hashchange", updateRoute);
+  }, []);
+
+  if (route.startsWith("#/account/profile")) {
+    return <ProtectedRoute><CandidateProfileWorkspace /></ProtectedRoute>;
+  }
 
   const visibleJobs = useMemo(
     () => filterJobs(sampleJobs, {
@@ -35,7 +47,7 @@ function App() {
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#jobs">Find jobs</a>
           <a href="#candidate-access">Account access</a>
-          <a href="#candidate-profile">Profile</a>
+          <a href="#/account/profile">Profile</a>
           <a href="#employers">For employers</a>
         </nav>
         <a className="header-link" href="#candidate-access">Sign in <span aria-hidden="true">↗</span></a>
@@ -104,11 +116,11 @@ function App() {
 
         <section className="employer-panel" id="employers">
           <div><p className="eyebrow">HIRING IN PUDUCHERRY?</p><h2>Meet the people ready<br />for their next opportunity.</h2><p>Employer registration and job posting are part of the next development milestone.</p></div>
-          <a href="#candidate-profile">Explore candidate profile <span aria-hidden="true">↗</span></a>
+          <a href="#/account/profile">Open candidate profile <span aria-hidden="true">↗</span></a>
         </section>
 
         <CandidateAuthPreview />
-        <CandidateProfilePreview />
+
 
         <section className="account-status" id="account-status">
           <p className="eyebrow">DEVELOPMENT PREVIEW</p>
