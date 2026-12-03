@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { filterJobs, sampleJobs } from "./domain/jobs";
 import CandidateProfilePreview from "./components/CandidateProfilePreview";
+import CandidateAuthPreview from "./components/CandidateAuthPreview";
 
 const categories = ["All categories", "Customer Support", "Accounts", "Administration"];
 
@@ -33,10 +34,11 @@ function App() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#jobs">Find jobs</a>
-          <a href="#candidate-profile">Candidate profile</a>
+          <a href="#candidate-access">Account access</a>
+          <a href="#candidate-profile">Profile</a>
           <a href="#employers">For employers</a>
         </nav>
-        <a className="header-link" href="#candidate-profile">Candidate profile <span aria-hidden="true">↗</span></a>
+        <a className="header-link" href="#candidate-access">Sign in <span aria-hidden="true">↗</span></a>
       </header>
 
       <main id="top">
@@ -105,6 +107,7 @@ function App() {
           <a href="#candidate-profile">Explore candidate profile <span aria-hidden="true">↗</span></a>
         </section>
 
+        <CandidateAuthPreview />
         <CandidateProfilePreview />
 
         <section className="account-status" id="account-status">
