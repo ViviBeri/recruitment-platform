@@ -247,7 +247,10 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .auth-tab:active { transform: scale(.985); }
 .auth-tab.active { color: var(--green); background: #fff; box-shadow: 0 3px 12px rgba(24,59,55,.09); }
 .auth-step-heading { margin: 30px 0 24px; animation: auth-step-in .35s ease both; }
-.auth-step-heading .eyebrow { margin-bottom: 9px; }
+.auth-step-heading .eyebrow { margin-bottom: 9px; color: var(--green); }
+.auth-form .otp-input { border-color: #c9d9c8; background: #f3f7ef; color: var(--ink); }
+.auth-form .otp-input::placeholder { color: #9aaa98; opacity: 1; }
+.auth-form .otp-input:focus { border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(29,101,88,.12); }
 .auth-step-heading h3, .auth-signed-in h3 { margin: 0; color: var(--ink); font: 800 clamp(23px, 2.5vw, 29px)/1.2 Manrope, "Segoe UI", sans-serif; letter-spacing: -.045em; }
 .auth-step-heading > p:last-child, .auth-signed-in > p:not(.eyebrow) { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
 .auth-form { gap: 15px; margin-top: 0; animation: auth-step-in .35s ease both; }
