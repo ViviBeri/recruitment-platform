@@ -29,7 +29,7 @@ export async function signInCandidate(auth: AuthApi | null, email: string, passw
   try {
     const { data, error } = await auth.signInWithPassword({ email: email.trim(), password });
     if (error) return { ok: false, message: GENERIC_AUTH_ERROR };
-    return { ok: true, user: data.user };
+    return { ok: true, user: data.session ? data.user : null };
   } catch {
     return { ok: false, message: GENERIC_AUTH_ERROR };
   }
