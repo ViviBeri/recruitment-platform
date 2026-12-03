@@ -45,9 +45,9 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 ## Tests and CI
 
-- Frontend CI runs TypeScript checks, Vitest and the Vite production build.
-- M4 local Supabase CI starts a disposable stack, applies the unchanged M2 migrations, runs the complete M2 authorization suite, then runs M4 cross-candidate read/update isolation assertions.
-- The frontend suite contains the original 16 M3 tests plus 15 M4 unit tests (31 total), subject to the latest CI result.
+- [Frontend CI run #40](https://github.com/ViviBeri/recruitment-platform/actions/runs/47069432368) passed TypeScript checks, all 31 tests across 8 files, and the Vite production build.
+- [M4 local Supabase validation run #22](https://github.com/ViviBeri/recruitment-platform/actions/runs/47069258994) passed the complete M2 authorization suite plus M4 cross-candidate read/update isolation assertions.
+- The frontend suite contains the original 16 M3 tests plus 15 M4 unit tests (31 total).
 - Local database tests do not prove hosted project configuration or live email delivery.
 
 ## Security boundaries
