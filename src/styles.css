@@ -156,3 +156,31 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.profile-section { padding: 68px 0 20px; }
+.profile-heading { align-items: start; }
+.profile-intro { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.profile-form { margin-top: 24px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+.profile-fields label { display: block; min-width: 0; }
+.profile-fields label > span { display: block; margin: 0 0 8px 2px; color: #64736e; font-size: 11px; font-weight: 700; }
+.profile-fields label > span b, .profile-actions p b { color: #a34d3e; }
+.profile-fields input, .profile-fields textarea { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #dce5de; border-radius: 10px; color: var(--ink); background: #fbfcfa; font: inherit; font-size: 12px; }
+.profile-fields textarea { resize: vertical; line-height: 1.6; }
+.profile-fields [aria-invalid="true"] { border-color: #b64b3d; }
+.profile-wide { grid-column: 1 / -1; }
+.field-error { display: block; margin: 6px 2px 0; color: #a33f35; font-size: 10px; }
+.profile-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.profile-actions p { margin: 0; color: var(--muted); font-size: 10px; }
+.profile-actions button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; color: #fff; background: var(--green); font-size: 12px; font-weight: 800; cursor: pointer; }
+.profile-actions button:hover { background: #164e45; }
+.profile-success { margin: 16px 0 0; padding: 12px 14px; border-radius: 9px; color: #245b42; background: #edf5e9; font-size: 11px; }
+.profile-privacy { margin: 16px 0 0; color: #788780; font-size: 10px; line-height: 1.7; }
+@media (max-width: 640px) {
+  .profile-section { padding-top: 54px; }
+  .profile-form { padding: 18px 15px; }
+  .profile-fields { grid-template-columns: 1fr; gap: 15px; }
+  .profile-wide { grid-column: auto; }
+  .profile-actions { align-items: stretch; flex-direction: column; }
+  .profile-actions button { width: 100%; }
+}
