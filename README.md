@@ -45,7 +45,7 @@ The `Frontend CI` workflow passed in [run #9](https://github.com/ViviBeri/recrui
 
 ## Next milestones
 
-1. Confirm frontend CI passes with the typed database/client scaffold; fix any TypeScript or test failures.
+1. Review the responsive preview on mobile and desktop; then begin candidate authentication and profile screens without connecting production credentials.
 2. After a hosted Supabase project is explicitly approved, configure only the public URL and anon key through Vite environment variables.
 3. Implement candidate sign-up/sign-in, profile read/update and private resume upload with explicit size/type validation.
 4. Implement employer onboarding and job submission using the existing RLS policies.
