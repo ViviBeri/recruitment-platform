@@ -13,7 +13,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 | React/TypeScript application shell and public discovery preview | Implemented | 75% |
 | Supabase browser client and typed schema | Implemented; public env only | 100% |
 | Candidate email/password Auth integration | Implemented; hosted project not configured | 85% |
-| Candidate registration email OTP + phone-change OTP | UI and Supabase Auth flow implemented; hosted email/SMS delivery not verified | 65% |
+| Candidate email OTP registration | Implemented; hosted email delivery not verified; phone verification deferred to preserve zero-budget operation | 75% |
 | Session restore, refresh/sign-out state handling | Implemented; unit and browser sign-out tests passed | 85% |
 | Protected candidate profile route | Implemented; anonymous redirect browser test passed | 90% |
 | Candidate profile read/update | Implemented for M2 fields; mocked browser profile flow and local RLS checks passed | 75% |
@@ -28,7 +28,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 ## M4 changes
 
-**M4 implementation estimate: 90%.** The code and disposable local CI are implemented. Remaining work includes hosted Auth configuration, live OTP delivery verification and end-to-end tests against an approved hosted Supabase project.
+**M4 implementation estimate: 90%.** The code and disposable local CI are implemented. Remaining work includes hosted Auth configuration, live email OTP delivery verification and end-to-end tests against an approved hosted Supabase project.
 
 - Candidate registration and sign-in now call Supabase Auth; sign-out calls Supabase Auth and clears the in-memory profile cache through the auth-state transition.
 - Session restoration uses `getSession()`; `onAuthStateChange` tracks sign-in, token refresh and sign-out events. Supabase client handles token refresh.
@@ -37,7 +37,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 - Candidate profile read/update uses the authenticated Supabase client. The database's existing `profiles` RLS policies remain the authorization boundary.
 - M4 RLS tests prove candidate A cannot read or update candidate B's profile row in the disposable local Supabase stack.
 - Profile persistence is deliberately limited to the existing M2 columns: `full_name` and `phone`. M3 preview-only fields such as skills, education and summary are not stored.
-- Candidate registration now collects an E.164 phone number, verifies the email signup OTP, requests a phone-change SMS OTP for the same authenticated account, and persists the phone to the existing profile only after phone verification. The flow does not put an unverified phone number in signup metadata. The hosted email confirmation template must use `{{ .Token }}` and phone/SMS delivery must be configured before live verification can work.
+- Candidate registration verifies the email signup OTP and does not require phone/SMS verification. Phone details can be added later through the candidate profile when a zero-cost verification method is available. No SMS provider is configured, and registration does not trigger SMS charges.
 - The sign-in and registration UI uses a responsive glass-panel treatment while retaining the existing forest-green, off-white and sage/lime palette. Motion respects `prefers-reduced-motion`.
 - Candidate resume upload uses Supabase Storage's resumable TUS protocol with real byte-based progress, a 5 MB PDF/DOC/DOCX allowlist, user-scoped storage paths, private bucket access and a matching `resumes` metadata row. Failed metadata writes trigger a best-effort object cleanup. Live hosted storage remains unverified until an approved project is configured.
 - No M2 migration or RLS policy was changed.
@@ -46,7 +46,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 - In Supabase Dashboard, open **Authentication → Sign In / Providers → Email** and enable email confirmations.
 - Open **Authentication → Email Templates → Confirm signup** and use `{{ .Token }}` in the template to deliver the six-digit code rather than only a confirmation link.
-- Configure an SMS provider under **Authentication → Sign In / Providers → Phone** before attempting phone verification. SMS delivery may incur provider charges; no provider has been enabled or paid for by this project.
+- Phone verification is intentionally deferred. Do not configure an SMS provider or enable a paid SMS integration; the product must remain zero-budget.
 - Use an approved hosted project and test account before production rollout. Do not place service-role keys in the browser.
 
 ## Password and environment configuration
