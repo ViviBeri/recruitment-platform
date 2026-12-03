@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: m2-local-supabase-${{ github.ref }}
+  group: m2-local-supabase-validation2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
