@@ -106,10 +106,14 @@ jobs:
             printf '%s' "$response" | jq --exit-status --raw-output '.id'
           }
 
-          echo "CAND_ID=$(create_user candidate-ci@example.test candidate Candidate)" >> "$GITHUB_ENV"
-          echo "EMP_ID=$(create_user employer-ci@example.test employer Employer)" >> "$GITHUB_ENV"
-          echo "ADM_ID=$(create_user admin-ci@example.test admin Administrator)" >> "$GITHUB_ENV"
-          echo "OTH_ID=$(create_user other-ci@example.test candidate Other)" >> "$GITHUB_ENV"
+          CAND_EMAIL="$(openssl rand -hex 12)@example.test"
+          EMP_EMAIL="$(openssl rand -hex 12)@example.test"
+          ADM_EMAIL="$(openssl rand -hex 12)@example.test"
+          OTH_EMAIL="$(openssl rand -hex 12)@example.test"
+          echo "CAND_ID=$(create_user "$CAND_EMAIL" candidate Candidate)" >> "$GITHUB_ENV"
+          echo "EMP_ID=$(create_user "$EMP_EMAIL" employer Employer)" >> "$GITHUB_ENV"
+          echo "ADM_ID=$(create_user "$ADM_EMAIL" admin Administrator)" >> "$GITHUB_ENV"
+          echo "OTH_ID=$(create_user "$OTH_EMAIL" candidate Other)" >> "$GITHUB_ENV"
 
       - name: Run M2 authorization test suite
         env:
