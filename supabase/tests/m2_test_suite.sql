@@ -533,18 +533,14 @@ do $$ begin raise notice 'T30b-i PASS (same chronology assertion as T30)'; end $
 -- transaction so the anon query observes the approved status before rollback.
 insert into public.jobs (
   id, employer_id, title, description, category, location,
-  employment_type, status, expires_at
+  employment_type, status, created_at, expires_at
 ) values (
   'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
   'Expired Job','D','IT','P','Full-time','pending',
-  now() + interval '1 day'
+  now() - interval '10 days',
+  now() - interval '1 day'
 ) on conflict (id) do update set status='pending';
-
-update public.jobs
-set created_at = now() - interval '10 days',
-    expires_at = now() - interval '1 day'
-where id='eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 
 begin;
 set local role authenticated;
