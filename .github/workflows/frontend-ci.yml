@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - m3/frontend-foundation
+      - m4/real-auth
   pull_request:
     paths:
       - "src/**"
