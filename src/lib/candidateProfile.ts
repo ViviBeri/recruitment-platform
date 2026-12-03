@@ -16,7 +16,7 @@ export async function readCandidateProfile(client: Client, userId: string): Prom
 
 export async function updateCandidateProfile(
   client: Client,
-  profile: Pick<CandidateProfile, "full_name" | "phone">,
+  profile: Pick<CandidateProfile, "id" | "full_name" | "phone">,
 ): Promise<CandidateProfile> {
   const { data, error } = await client
     .from("profiles")
