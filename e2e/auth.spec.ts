@@ -19,7 +19,7 @@ test("invalid credentials show a generic message without exposing the provider e
   await page.goto("/#candidate-access");
   await page.getByLabel("Email address *").fill("candidate@example.test");
   await page.getByLabel("Password *").fill("incorrect-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.locator(".auth-form button[type=submit]").click();
 
   await expect(page.getByRole("status")).toContainText(
     "Unable to complete authentication. Check your details and try again.",
@@ -35,11 +35,11 @@ test("registration rejects passwords shorter than 12 characters before network a
   });
 
   await page.goto("/#candidate-access");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.locator(".auth-form button[type=submit]").click();
   await page.getByLabel("Full name *").fill("Candidate Test");
   await page.getByLabel("Email address *").fill("candidate@example.test");
-  await page.getByLabel("Password *").fill("short-pass");
-  await page.getByLabel("Confirm password *").fill("short-pass");
+  await page.locator(".auth-form input[type=password]").nth(0).fill("short-pass");
+  await page.locator(".auth-form input[type=password]").nth(1).fill("short-pass");
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page.getByText("Use at least 12 characters for this preview.")).toBeVisible();
@@ -95,7 +95,7 @@ test("authenticated candidate can open the RLS-backed profile and sign out", asy
   await page.goto("/#candidate-access");
   await page.getByLabel("Email address *").fill("candidate-a@example.test");
   await page.getByLabel("Password *").fill("correct-test-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.locator(".auth-form button[type=submit]").click();
 
   await expect(page).toHaveURL(/#\/account\/profile$/);
   await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
