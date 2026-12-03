@@ -27,7 +27,7 @@ The default branch currently retains legacy static website files from the reposi
 
 ## Current implementation status
 
-**Overall estimated completion: 18%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
+**Overall estimated completion: 22%.** This is a conservative, milestone-weighted estimate against the intended MVP, not a count of files or lines of code.
 
 | Workstream | Status | Estimate |
 |---|---|---:|
@@ -35,7 +35,7 @@ The default branch currently retains legacy static website files from the reposi
 | Architecture and database/security design | Baseline defined | 70% |
 | M2 schema migrations and smoke checks | Passed on disposable local Supabase | 90% |
 | M2 authorization and Storage contract | Passed in local CI run #20 | 100% |
-| Candidate frontend and flows | Not implemented | 0% |
+| React/TypeScript public frontend foundation | Implemented on M3 branch; CI validation pending | 60% |
 | Employer frontend and flows | Not implemented | 0% |
 | Admin dashboard and moderation flows | Not implemented | 0% |
 | Frontend-to-Supabase integration | Not implemented | 0% |
@@ -66,8 +66,8 @@ A green local CI run is a sign-off for the tested migration and authorization co
 
 ## Immediate next steps
 
-1. Build the responsive React/TypeScript frontend foundation on `m3/frontend-foundation`.
-2. Add CI typechecking, unit tests and production build validation.
+1. Complete frontend CI typecheck, unit-test and production-build validation on `m3/frontend-foundation`.
+2. Review the responsive public preview on mobile and desktop; keep sample listings clearly labelled.
 3. Integrate Supabase Auth using only approved public client configuration; never expose a service-role key.
 4. Implement candidate, employer and admin workflows against the M2 schema.
 5. Add end-to-end, mobile, accessibility, privacy, retention and backup/export validation.
