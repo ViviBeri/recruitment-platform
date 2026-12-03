@@ -35,6 +35,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 - Candidate profile read/update uses the authenticated Supabase client. The database's existing `profiles` RLS policies remain the authorization boundary.
 - M4 RLS tests prove candidate A cannot read or update candidate B's profile row in the disposable local Supabase stack.
 - Profile persistence is deliberately limited to the existing M2 columns: `full_name` and `phone`. M3 preview-only fields such as skills, education and summary are not stored.
+- Candidate resume upload uses Supabase Storage's resumable TUS protocol with real byte-based progress, a 5 MB PDF/DOC/DOCX allowlist, user-scoped storage paths, private bucket access and a matching `resumes` metadata row. Failed metadata writes trigger a best-effort object cleanup. Live hosted storage remains unverified until an approved project is configured.
 - No M2 migration or RLS policy was changed.
 
 ## Password and environment configuration
@@ -49,7 +50,7 @@ A zero-budget, mobile-first recruitment platform planned for Puducherry. M4 adds
 
 - [Frontend CI run #58](https://github.com/ViviBeri/recruitment-platform/actions/runs/47075669807) passed TypeScript checks, all 31 unit tests, all 4 Playwright browser tests, and the Vite production build.
 - [M4 local Supabase validation run #22](https://github.com/ViviBeri/recruitment-platform/actions/runs/47069258994) passed the complete M2 authorization suite plus M4 cross-candidate read/update isolation assertions.
-- The frontend suite contains 31 unit tests across 8 files and 4 Playwright Chromium browser tests. Browser tests use mocked Supabase endpoints; they do not prove hosted Auth or production RLS behavior.
+- The frontend suite contains 31 unit tests across 8 files and 4 Playwright Chromium browser tests (last verified before the resume upload addition). Browser tests use mocked Supabase endpoints; they do not prove hosted Auth or production RLS behavior.
 - Local database tests do not prove hosted project configuration or live email delivery.
 
 ## Security boundaries
