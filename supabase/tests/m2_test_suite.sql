@@ -495,7 +495,7 @@ rollback;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :'adm', true);
-do $ begin
+do $$ begin
   insert into public.jobs (
     employer_id, title, description, category, location,
     employment_type, status, expires_at
