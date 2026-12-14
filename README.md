@@ -1,5 +1,7 @@
 # Recruitment Platform
 
+**Last automated maintenance:** <!-- DAILY_MAINTENANCE_TIMESTAMP -->Not yet recorded<!-- /DAILY_MAINTENANCE_TIMESTAMP -->
+
 A zero-budget, mobile-first recruitment platform planned for the Puducherry launch market. The product will connect candidates with verified employers and provide administrator-controlled employer verification, job approval, moderation and auditability.
 
 > **Development status: M2 passed; M3 frontend foundation and M4 authentication/protected-profile implementation are complete in separate development branches, with local CI and browser-mock tests passing.** Hosted Supabase Auth and production deployment remain unverified. This is not yet a production recruitment portal.
